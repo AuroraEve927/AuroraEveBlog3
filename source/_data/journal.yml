@@ -1,0 +1,54 @@
+# The keys below are Hexo post slugs, so renaming a display title will not break a card.
+covers:
+  银河拱桥拍摄指南: milky-way
+  紫金港三件套晚霞延时: campus
+  7日音乐: vinyl
+  IELTS: ielts
+  个人网站-博客搭建教程: blog
+  六一特辑-快来回顾一下昔日看过的动画片吧: childhood
+  取名的抽象艺术: names
+  唐唐的句子: panda
+  如何制作一本属于自己的摄影作品集: portfolio
+  摄影知识汇总: lake
+  水一贴: lake
+  无畏契约乱斗、: valorant
+  春江花月夜: poem
+  智慧的学问: wisdom
+  智慧的学问_24版: wisdom
+  绍兴旅游攻略: wuxi
+  20250927小记: sunset
+  620今日小记: star-trails
+  hello-world: tower
+  如何做一份旅行攻略: flight
+  今日小记2: milky-way
+fallbackPhotos: [park, evening, xianghu, campus, tower, sunset, tulips, flight, wuxi, lake]
+summaries:
+  六一特辑-快来回顾一下昔日看过的动画片吧: 从蜻蜓队长的一句台词开始，翻一翻小时候守着电视看过的动画片。
+  个人网站-博客搭建教程: 从准备域名和服务器，到用 Hexo 和安知鱼主题建好自己的博客。
+  智慧的学问: 收集值得反复翻看的自学指南、工具和思考方法。
+  取名的抽象艺术: 给游戏和社交账号起名字时，翻翻这本攒了许久的灵感簿。
+  摄影知识汇总: 寻找自己的 25 号底片，重拾热爱与勇气。
+  绍兴旅游攻略: 从杭州到绍兴，比较高铁、地铁和打车的时间与花费。
+  IELTS: 从剑桥雅思到机考模拟，整理听力、阅读、写作和口语的备考资料。
+briefs:
+  - slug: 摄影知识汇总
+    line: 寻找自己的 25 号底片，重拾热爱与勇气。
+  - slug: 20250927小记
+    line: 谁见过风呢，勿论你和我。但当树木俯首，风正经过。
+  - slug: 620今日小记
+    line: 今天上午 8 点毕业典礼 + 学位授予仪式，6 点半起的，7 点 10 分就得集合。
+
+# Dates follow the original yearbook entries in album.yml.
+frames:
+  - { date: '2025-04-28', title: '梅干岭，银河拱桥', photo: milky-way }
+  - { date: '2025-04-24', title: '紫金港入夜', photo: campus }
+  - { date: '2025-03-25', title: '求是大讲堂星轨', photo: star-trails }
+  - { date: '2024-06-08', title: '衢州，江郎山', photo: park }
+  - { date: '2024-05-28', title: '晚霞初上', photo: evening }
+  - { date: '2024-05-28', title: '灿若星辰灯', photo: lake }
+  - { date: '2024-03-22', title: '太子湾的春天', photo: tulips }
+  - { date: '2023-11-28', title: '香港钟楼', photo: tower }
+  - { date: '2023-11-06', title: '紫金港晚霞', photo: sunset }
+  - { date: '2023-10-22', title: '骑行到湘湖', photo: xianghu }
+  - { date: '2023-05-01', title: '无锡，蠡湖', photo: wuxi }
+  - { date: '2022-12-13', title: '回家的航班', photo: flight }

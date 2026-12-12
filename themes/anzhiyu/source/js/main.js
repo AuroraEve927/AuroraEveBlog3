@@ -172,7 +172,7 @@ document.addEventListener("DOMContentLoaded", function () {
       $nav = document.getElementById("nav");
     }
 
-    const hideMenuIndex = window.innerWidth <= 768 || headerContentWidth > $nav.offsetWidth - 120;
+    const hideMenuIndex = window.innerWidth <= 940 || headerContentWidth > $nav.offsetWidth - 275;
     $nav.classList.toggle("hide-menu", hideMenuIndex);
   };
 
@@ -840,11 +840,10 @@ document.addEventListener("DOMContentLoaded", function () {
       const willChangeMode = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       if (willChangeMode === "dark") {
         activateDarkMode();
-        GLOBAL_CONFIG.Snackbar !== undefined && anzhiyu.snackbarShow(GLOBAL_CONFIG.Snackbar.day_to_night);
       } else {
         activateLightMode();
-        GLOBAL_CONFIG.Snackbar !== undefined && anzhiyu.snackbarShow(GLOBAL_CONFIG.Snackbar.night_to_day);
       }
+      document.getElementById("appearance-toggle")?.setAttribute("aria-pressed", willChangeMode === "dark");
       saveToLocal.set("theme", willChangeMode, 2);
       handleThemeChange(willChangeMode);
     },
@@ -1449,8 +1448,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // 监听nav是否被其他音频暂停⏸️
   const listenNavMusicPause = function () {
+    if (!navMusicEl) return;
+    let attempts = 0;
     const timer = setInterval(() => {
-      if (navMusicEl && navMusicEl.querySelector("#nav-music meting-js").aplayer) {
+      if (++attempts >= 80 || navMusicEl.hidden) clearInterval(timer);
+      if (navMusicEl.querySelector("meting-js")?.aplayer) {
         clearInterval(timer);
         let msgPlay = '<i class="anzhiyufont anzhiyu-icon-play"></i><span>播放音乐</span>';
         let msgPause = '<i class="anzhiyufont anzhiyu-icon-pause"></i><span>暂停音乐</span>';
@@ -1470,7 +1472,7 @@ document.addEventListener("DOMContentLoaded", function () {
           // navMusicEl.classList.add("stretch");
         });
       }
-    }, 16);
+    }, 250);
   };
 
   // 开发者工具键盘监听
@@ -1733,6 +1735,8 @@ document.addEventListener("DOMContentLoaded", function () {
     consoleEl = document.getElementById("console");
 
     addDarkModeEventListener("console", ".darkmode_switchbutton");
+    addDarkModeEventListener("appearance-toggle");
+    document.getElementById("appearance-toggle")?.setAttribute("aria-pressed", document.documentElement.dataset.theme === "dark");
 
     if (GLOBAL_CONFIG_SITE.isPost) {
       GLOBAL_CONFIG.noticeOutdate !== undefined && addPostOutdateNotice();
@@ -1766,9 +1770,6 @@ document.addEventListener("DOMContentLoaded", function () {
     clickFnOfTagHide();
     tabsFn();
     switchComments();
-    document.getElementById("toggle-menu").addEventListener("click", () => {
-      sidebarFn.open();
-    });
 
     // 如果当前页有评论就执行函数
     if (document.getElementById("post-comment")) owoBig();

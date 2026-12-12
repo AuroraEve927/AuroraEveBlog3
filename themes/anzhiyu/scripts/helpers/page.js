@@ -7,7 +7,7 @@
 
 "use strict";
 
-const { stripHTML, escapeHTML, prettyUrls } = require("hexo-util");
+const { stripHTML, escapeHTML } = require("hexo-util");
 const crypto = require("crypto");
 
 hexo.extend.helper.register('page_description', function () {
@@ -103,7 +103,7 @@ hexo.extend.helper.register("cloudTags", function (options = {}) {
 });
 
 hexo.extend.helper.register("urlNoIndex", function (url = null) {
-  return prettyUrls(url || this.url, { trailing_index: false, trailing_html: true });
+  return (url || this.url).replace(/\/index\.html$/, "/");
 });
 
 hexo.extend.helper.register("md5", function (path) {

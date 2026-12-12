@@ -1,20 +1,62 @@
-#local-search
-  .search-dialog
-    nav.search-nav
-      span.search-dialog-title= _p('search.title')
-      span#loading-status
-      button.search-close-button
-        i.anzhiyufont.anzhiyu-icon-xmark
-
-    #loading-database.is-center
-      i.anzhiyufont.anzhiyu-icon-spinner.anzhiyu-pulse-icon
-      span= '  ' + _p("search.load_data")
-
-    .search-wrap
-      #local-search-input
-        .local-search-box
-          input(placeholder=_p("search.local_search.input_placeholder") type="text").local-search-box--input
-      hr
-      #local-search-results
-
-  #search-mask
+include ../../mixins/icons.pug
+dialog#local-search(aria-label='站内搜索')
+  .ae-search-panel
+    header.ae-search-head
+      h2 站内搜索
+      button.search-close-button.ae-action(type='button' aria-label='关闭搜索' title='关闭搜索（Esc）')
+        +icon('close', 22)
+    #local-search-input
+      +icon('search', 22)
+      input.local-search-box--input(type='search' placeholder='搜索文章、标签或正文' aria-label='搜索文章、标签或正文' maxlength='100' autocomplete='off' spellcheck='false' autofocus)
+    .ae-suggestions
+      span 试试
+      each word in ['摄影', '旅行', 'Hexo', '随笔']
+        button(type='button' data-query=word)= word
+    .ae-search-report
+      span#loading-status(role='status')
+      button(type='button' data-retry hidden) 重新加载
+    #local-search-results
+    button#time-key(type='button' hidden aria-label='转动沙漏，进入复古搜索')
+      span.ae-mystery
+        strong 时间好像在倒流…
+        span 转动沙漏
+          +icon('right', 16)
+      span.ae-hourglass
+        img.nolazyload(src='/images/home/hourglass.svg' width='58' height='58' alt='')
+    footer.ae-search-footer
+      span
+        kbd Enter
+        | 打开
+      span
+        kbd Esc
+        | 关闭
+  section#time-search(hidden aria-label='复古搜索')
+    header.retro-bar
+      img.nolazyload(src='/images/home/hourglass.svg' width='22' height='22' alt='')
+      strong AuroraEve · 时光搜索
+      button.retro-button(type='button' data-present aria-label='返回现在') 返回现在
+      button.retro-button.search-close-button(type='button' aria-label='关闭复古搜索') ×
+    .retro-browser
+      .retro-brand
+        img.nolazyload(src='/images/home/melon.svg' width='45' height='45' alt='')
+        strong
+          each letter, index in 'AuroraEve'.split('')
+            span= letter
+        sup 1998
+      form.retro-form(role='search')
+        input(type='search' maxlength='100' placeholder='在旧时光里搜索' aria-label='复古搜索关键词' autocomplete='off')
+        button.retro-button(type='submit') 搜索
+      nav.retro-links(aria-label='时光导航')
+        a(href='/classic/' data-version data-no-instant) 旧版博客
+        a(href='/classic/archives/' data-version data-no-instant) 文章归档
+        a(href='/classic/album/' data-version data-no-instant) 相册集
+      #retro-status(role='status')
+      #retro-results
+    footer.retro-foot
+      span 1998 风格 · 从最早的文章读起
+      button.retro-button(type='button' data-present) 回到现在
+  .time-warp(aria-hidden='true' hidden)
+    .time-clock
+      each n in Array.from({length:12}, (_, i) => i)
+        i(style='--tick:' + n)
+      img.nolazyload(src='/images/home/hourglass.svg' width='72' height='72' alt='')

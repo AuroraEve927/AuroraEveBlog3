@@ -290,12 +290,13 @@ if site.data.about
     - const ck = theme.LA.ck
     script(defer).
       function initAboutPage() {
-        fetch("https://v6-widget.51.la/v6/#{ck}/quote.js")
+        if (document.getElementById('statistic') && '#{ck}') fetch("https://v6-widget.51.la/v6/#{ck}/quote.js")
           .then(res => res.text())
           .then(data => {
             let title = ["最近活跃", "今日人数", "今日访问", "昨日人数", "昨日访问", "本月访问", "总访问量"];
             let num = data.match(/(<\/span><span>).*?(\/span><\/p>)/g);
 
+            if (!num) return
             num = num.map(el => {
               let val = el.replace(/(<\/span><span>)/g, "");
               let str = val.replace(/(<\/span><\/p>)/g, "");
@@ -385,11 +386,15 @@ if site.data.about
 
             selfInfoContentYearUp();
             statisticUP()
+          }).catch(() => {
+            const statistic = document.getElementById("statistic")
+            if (statistic) statistic.textContent = "访问统计暂时不可用。"
           });
 
         var pursuitInterval = null;
         pursuitInterval = setInterval(function () {
           const show = document.querySelector("span[data-show]");
+          if (!show) return clearInterval(pursuitInterval);
           const next = show.nextElementSibling || document.querySelector(".first-tips");
           const up = document.querySelector("span[data-up]");
 
@@ -405,9 +410,10 @@ if site.data.about
 
         document.addEventListener("pjax:send", function () {
           pursuitInterval && clearInterval(pursuitInterval);
-        });
+        }, { once: true });
 
         var helloAboutEl = document.querySelector(".hello-about");
+        if (!helloAboutEl || typeof gsap !== 'object') return;
         helloAboutEl.addEventListener("mousemove", evt => {
           const mouseX = evt.offsetX;
           const mouseY = evt.offsetY;
@@ -426,5 +432,5 @@ if site.data.about
       if (typeof gsap === "object") {
         initAboutPage()
       } else {
-        getScript("!{url_for(theme.asset.gsap_js)}").then(initAboutPage);
+        getScript("!{url_for(theme.asset.gsap_js)}").then(initAboutPage, initAboutPage);
       }

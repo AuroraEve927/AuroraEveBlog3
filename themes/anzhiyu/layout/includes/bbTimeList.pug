@@ -1,17 +1,17 @@
-if site.data.essay
-  each i in site.data.essay
-    if i.home_essay
-      - let onclick_value = theme.pjax.enable ? `pjax.loadUrl("/essay/");` : '';
-      - let href_value = theme.pjax.enable ? 'javascript:void(0);' : `/essay/`;
-      #bbTimeList.bbTimeList.container
-          i.anzhiyufont.anzhiyu-icon-jike.bber-logo.fontbold(onclick=onclick_value, title="即刻短文", href=href_value, aria-hidden="true")
-          #bbtalk.swiper-container.swiper-no-swiping.essay_bar_swiper_container(tabindex="-1")
-            #bber-talk.swiper-wrapper(onclick=onclick_value)
-              each i in site.data.essay
-                each item, index in i.essay_list
-                  if index < 10
-                    - var contentText = item.image ? item.content + ' [图片]' : (item.video ? item.content + ' [视频]' : item.content)
-                    a.li-style.swiper-slide(href=href_value)= contentText
-          a.bber-gotobb.anzhiyufont.anzhiyu-icon-circle-arrow-right( onclick=onclick_value, href=href_value, title="查看全文")
-
-      script(src=url_for(theme.home_top.swiper.swiper_js))
+include ./mixins/icons.pug
+- const lines = journal_posts(site.data.journal.briefs)
+if lines.length
+  section.ae-brief(aria-label='随笔摘录')
+    a.ae-brief-label(href='/essay/' title='即刻短文')
+      +icon('sound', 19)
+      | 即刻
+    .ae-brief-lines(aria-live='polite')
+      each item, i in lines
+        a(href=url_for(item.post.path) hidden=i !== 0)= item.line
+    if lines.length > 1
+      button.ae-action(type='button' data-brief-next aria-label='下一条摘录' title='下一条摘录')
+        +icon('next', 17)
+    if site.data.journal.frames.length
+      button.ae-open-gallery(type='button' aria-haspopup='dialog' aria-controls='ae-gallery' aria-label='沿途拾光，打开摄影时间轴' title='沿途拾光')
+        +icon('film', 18)
+        span 沿途拾光

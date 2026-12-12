@@ -8,6 +8,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
   head
     include ./head.pug
   body(data-type="anzhiyu")
+    a.ae-skip(href='#content-inner') 跳到正文
     #web_bg
     #an_music_bg
     if theme.preloader.enable
@@ -17,7 +18,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
     if page.type !== '404'
       #body-wrap(class=pageType)
         include ./header/index.pug
-        main#blog-container
+        main#blog-container(class=is_home() ? 'ae-home' : '')
           if (is_home())
             include ./bbTimeList.pug
           if is_current("/")
@@ -84,6 +85,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
     if (theme.nav_music.enable || theme.nav_music.console_widescreen_music)
       include ./music.pug
     !=partial('includes/third-party/search/index', {}, {cache: true})
+    !=partial('includes/photo-journal', {}, {cache: true})
     !=partial('includes/anzhiyu/rightmenu', {}, {cache:true})
     include ./additional-js.pug
 

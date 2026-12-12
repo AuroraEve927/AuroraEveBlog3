@@ -1,6 +1,12 @@
 div
   script(src=url_for(theme.asset.utils))
   script(src=url_for(theme.asset.main))
+  script(src='/js/version.js')
+  script(src='/js/aurora.js')
+  script(src='/js/photo-journal.js')
+  script(src='/js/reading-position.js')
+  if theme.comments.use.includes('Twikoo')
+    include ./third-party/comments/loader.pug
 
   if theme.translate.enable
     script(src=url_for(theme.asset.translate))
@@ -97,13 +103,12 @@ div
   //- 即刻依赖waterfall
   script(async data-pjax src=url_for(theme.asset.waterfall))
   //- 文章二维码
-  script(src='https://lf3-cdn-tos.bytecdntp.com/cdn/expire-1-M/qrcodejs/1.0.0/qrcode.min.js')
+  script(src='/vendor/qrcode.min.js')
   //- 右键菜单
   if (theme.rightClickMenu && theme.rightClickMenu.enable)
     script(src=url_for(theme.asset.right_click_menu_js))
 
   //- iconfont依赖
-  link(rel="stylesheet" href=url_for(theme.asset.ali_iconfont_css))
   if (theme.icons && theme.icons.ali_iconfont_js)
     script(async src=url_for(theme.icons.ali_iconfont_js))
 

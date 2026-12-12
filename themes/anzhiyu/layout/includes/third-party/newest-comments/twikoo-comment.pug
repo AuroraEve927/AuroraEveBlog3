@@ -1,90 +1,85 @@
 script.
-  window.addEventListener('load', () => {
-    const changeContent = (content) => {
-      if (content === '') return content
+  (() => {
+    const cacheKey = 'twikoo-newest-comments'
+    const select = () => document.querySelector('#card-newest-comments .aside-list')
+    const plain = html => (html || '').replace(/<img\b[^>]*>/ig, '[图片]').replace(/<[^>]+>/g, '').slice(0, 150)
 
-      content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[!{_p("aside.card_newest_comments.image")}]') // replace image link
-      content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[!{_p("aside.card_newest_comments.link")}]') // replace url
-      content = content.replace(/<pre><code>.*?<\/pre>/gi, '[!{_p("aside.card_newest_comments.code")}]') // replace code
-      content = content.replace(/<[^>]+>/g,"") // remove html tag
-
-      if (content.length > 150) {
-        content = content.substring(0,150) + '...'
+    function display(list, comments) {
+      if (!list.isConnected) return
+      list.replaceChildren()
+      if (!comments.length) list.textContent = '!{_p("aside.card_newest_comments.zero")}'
+      for (const item of comments) {
+        let link
+        try { link = new URL(item.url, location.origin) } catch { continue }
+        if (!['http:', 'https:'].includes(link.protocol)) continue
+        if (location.pathname.startsWith('/classic/') && link.origin === location.origin && !link.pathname.startsWith('/classic/')) {
+          link.pathname = '/classic' + link.pathname
+        }
+        const row = document.createElement('div')
+        row.className = 'aside-list-item'
+        const append = (parent, tag, className, text) => {
+          const element = document.createElement(tag)
+          element.className = className
+          if (text) element.textContent = text
+          parent.append(element)
+          return element
+        }
+        if (!{theme.newest_comments.avatar}) {
+          const author = append(row, 'a', 'thumbnail')
+          author.href = link.href
+          const avatar = append(author, 'img', '')
+          avatar.alt = item.nick
+          avatar.loading = 'lazy'
+          avatar.src = /^https?:\/\//.test(item.avatar) ? item.avatar : '/img/friend_404.gif'
+          append(append(author, 'div', 'name'), 'span', '', item.nick)
+        }
+        const body = append(row, 'div', 'content')
+        const text = append(body, 'a', 'comment', item.content)
+        text.href = link.href
+        text.title = item.content
+        append(body, 'time', '', anzhiyu.diffDate(item.date, true)).dateTime = item.date
+        list.append(row)
       }
-      return content
+      window.pjax?.refresh(list)
     }
 
-    const getComment = () => {
-      const runTwikoo = () => {
-        twikoo.getRecentComments({
+    async function load(list) {
+      if (!list.isConnected) return
+      try {
+        const cached = saveToLocal.get(cacheKey)
+        if (cached) return display(list, JSON.parse(cached))
+        await window.loadBlogComments()
+        const data = await twikoo.getRecentComments({
           envId: '!{theme.twikoo.envId}',
           region: '!{theme.twikoo.region}',
           pageSize: !{theme.newest_comments.limit},
           includeReply: true
-        }).then(function (res) {
-          const twikooArray = res.map(e => {
-            return {
-              'content': changeContent(e.comment),
-              'avatar': e.avatar,
-              'nick': e.nick,
-              'url': e.url + '#' + e.id,
-              'date': new Date(e.created).toISOString()
-            }
-          })
-
-          saveToLocal.set('twikoo-newest-comments', JSON.stringify(twikooArray), !{theme.newest_comments.storage}/(60*24))
-          generateHtml(twikooArray)
-        }).catch(function (err) {
-          const $dom = document.querySelector('#card-newest-comments .aside-list')
-          $dom.textContent= "!{_p('aside.card_newest_comments.error')}"
         })
-      }
-
-      if (typeof twikoo === 'object') {
-        runTwikoo()
-      } else {
-        getScript('!{url_for(theme.asset.twikoo)}').then(runTwikoo)
+        const comments = data.map(item => ({
+          content: plain(item.comment), avatar: item.avatar, nick: item.nick,
+          url: item.url + '#' + item.id, date: new Date(item.created).toISOString()
+        }))
+        display(list, comments)
+        saveToLocal.set(cacheKey, JSON.stringify(comments), !{theme.newest_comments.storage}/(60*24))
+      } catch {
+        if (list.isConnected) list.textContent = '最新评论暂时无法加载。'
       }
     }
 
-    const generateHtml = array => {
-      let result = ''
-
-      if (array.length) {
-        for (let i = 0; i < array.length; i++) {
-          result += '<div class=\'aside-list-item\'>'
-
-          if (!{theme.newest_comments.avatar}) {
-            const name = '!{theme.lazyload.enable ? "data-lazy-src" : "src"}'
-            result += `<a href='${array[i].url}' class='thumbnail'><img ${name}='${array[i].avatar}' alt='${array[i].nick}'><div class='name'><span>${array[i].nick} </span></div></a>`
-          }
-          
-          result += `<div class='content'>
-          <a class='comment' href='${array[i].url}' title='${array[i].content}'>${array[i].content}</a>
-          <time datetime="${array[i].date}">${anzhiyu.diffDate(array[i].date, true)}</time></div>
-          </div>`
+    let observer
+    const refresh = () => {
+      observer?.disconnect()
+      const list = select()
+      if (!list) return
+      if (!('IntersectionObserver' in window)) return load(list)
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect()
+          load(list)
         }
-      } else {
-        result += '!{_p("aside.card_newest_comments.zero")}'
-      }
-
-      let $dom = document.querySelector('#card-newest-comments .aside-list')
-      $dom && ($dom.innerHTML= result)
-      window.lazyLoadInstance && window.lazyLoadInstance.update()
-      window.pjax && window.pjax.refresh($dom)
+      }, {rootMargin: '240px'})
+      observer.observe(list)
     }
-
-    const newestCommentInit = () => {
-      if (document.querySelector('#card-newest-comments .aside-list')) {
-        const data = saveToLocal.get('twikoo-newest-comments')
-        if (data) {
-          generateHtml(JSON.parse(data))
-        } else {
-          getComment()
-        }
-      }
-    }
-
-    newestCommentInit()
-    document.addEventListener('pjax:complete', newestCommentInit)
-  })
+    document.addEventListener('DOMContentLoaded', refresh, {once: true})
+    document.addEventListener('pjax:complete', refresh)
+  })()

@@ -1,0 +1,90 @@
+.ae-open-gallery, #ae-gallery button, #ae-gallery .ae-yearbook {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  padding: 0;
+  margin: 0;
+  border: none;
+  font: inherit;
+  color: inherit;
+  line-height: 1.35;
+  background: none;
+  cursor: pointer;
+}
+.ae-brief .ae-open-gallery {
+  color: var(--ae-blue); font-size: 14px; font-weight: 600;
+  height: 30px; padding: 0 14px 0 18px; border-left: 1px solid var(--ae-rule);
+}
+.ae-brief .ae-open-gallery:hover { color: var(--ae-ink); }
+html.ae-viewing { overflow: hidden; }
+#ae-gallery {
+  --gold: #f8d08d;
+  --frame: #121718;
+  margin: auto;
+  width: min(1112px, 94vw);
+  max-width: none;
+  max-height: 96dvh;
+  overflow: auto;
+  border: 1px solid #ffffff24;
+  border-radius: 19px;
+  background: var(--frame);
+  padding: 0;
+  color: #f5f6f4;
+  font-size: 15px;
+  line-height: 1.3;
+  box-shadow: 0 32px 80px #0006;
+  color-scheme: dark;
+  text-align: left;
+}
+#ae-gallery::backdrop { background: #040a14de; backdrop-filter: blur(13px); }
+#ae-gallery :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.ae-viewfinder { padding: 0 22px 22px; }
+.ae-filmhead, .ae-film-info, .ae-filmhead strong { display: flex; align-items: center; }
+.ae-filmhead { height: 66px; justify-content: space-between; position: relative; }
+.ae-filmhead strong { gap: 10px; font-size: 17px; letter-spacing: .1em; }
+.ae-filmhead strong svg { color: var(--gold); width: 21px; height: 21px; }
+.ae-years { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 11px; }
+#ae-gallery .ae-years button, .ae-film-info output, .ae-film-info time { font: 14px/1.2 'Consolas', monospace; font-variant-numeric: tabular-nums; }
+#ae-gallery .ae-years button { height: 34px; padding: 0 17px; color: #b4bcba; border-radius: 20px; }
+#ae-gallery .ae-years button[aria-pressed="true"] { color: #17140f; background: var(--gold); font-weight: 700; }
+#ae-gallery .ae-filmclose { width: 34px; height: 34px; background: #ffffff12; border-radius: 50%; }
+#ae-gallery :is(.ae-filmclose, .ae-years button[aria-pressed="false"]):hover { background: #fff2; color: white; }
+.ae-negative { background: #080b0c; position: relative; overflow: hidden; margin: 0; border-radius: 9px; height: min(52vw, calc(94dvh - 241px), 620px); min-height: 190px; touch-action: pan-y pinch-zoom; }
+.ae-negative img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#ae-gallery .ae-negative button { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); background: #11191bb8; border-radius: 50%; border: 1px solid #ffffff52; width: 44px; height: 44px; backdrop-filter: blur(8px); }
+#ae-gallery .ae-negative button:first-of-type { left: 16px; right: auto; transform: translateY(-50%) rotate(180deg); }
+#ae-gallery .ae-negative button:hover { background: #171e23; border-color: white; }
+.ae-film-info { gap: 18px; min-height: 68px; }
+.ae-film-info output { color: var(--gold); border-right: 1px solid #fff3; padding-right: 17px; }
+.ae-film-info strong { font-size: 20px; font-weight: 600; letter-spacing: .015em; }
+.ae-film-info time { color: #b0bab9; }
+#ae-gallery .ae-yearbook { margin-left: auto; font-size: 14px; color: #e1dbce; }
+#ae-gallery .ae-yearbook:hover { color: var(--gold); }
+.ae-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.ae-strip::-webkit-scrollbar { display: none; }
+#ae-gallery .ae-strip button { opacity: .64; flex: 1 0 65px; padding: 3px; border-radius: 8px; border: 2px solid transparent; height: clamp(51px,6vw,70px); scroll-snap-align: center; }
+#ae-gallery .ae-strip button:focus-visible { outline-offset: -1px; }
+#ae-gallery .ae-strip button:hover { opacity: 1; }
+#ae-gallery .ae-strip [aria-pressed="true"] { opacity: 1; border-color: var(--gold); }
+.ae-strip img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+@media (max-width: 740px) {
+  .ae-brief .ae-open-gallery { padding: 0 4px 0 10px; }
+  .ae-open-gallery span { display: none; }
+  #ae-gallery { width: min(96vw, 570px); }
+  .ae-viewfinder { padding: 0 12px 12px; }
+  .ae-filmhead { height: 95px; padding-bottom: 41px; }
+  .ae-years { bottom: 9px; gap: 6px; }
+  #ae-gallery .ae-years button { height: 30px; padding: 0 14px; }
+  .ae-negative { height: min(64vw, 58dvh); }
+  #ae-gallery .ae-negative button { width: 36px; height: 36px; right: 6px; }
+  #ae-gallery .ae-negative button:first-of-type { left: 6px; }
+  .ae-film-info { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; padding: 11px 0; }
+  .ae-film-info output { font-size: 12px; padding-right: 10px; }
+  .ae-film-info strong { font-size: 16px; }
+  .ae-film-info time { font-size: 12px; }
+  #ae-gallery .ae-yearbook { font-size: 13px; }
+  .ae-strip { gap: 4px; }
+}
+#ae-gallery strong { color: #f6f4ef; }

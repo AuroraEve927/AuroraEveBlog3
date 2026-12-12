@@ -1,3 +1,17 @@
 link(rel='stylesheet' href=url_for(theme.asset.aplayer_css) media="print" onload="this.media='all'")
-script(src=url_for(theme.asset.aplayer_js))
-script(src=url_for(theme.asset.meting_js))
+script.
+  // Music is independent of navigation and local search.
+  document.addEventListener('meting:error', event => {
+    const element = event.target
+    if (element.closest('#nav-music')) {
+      document.getElementById('nav-music').hidden = true
+    } else {
+      element.textContent = '歌单暂时不可用，请稍后重试。'
+    }
+  })
+  function loadBlogPlayer() {
+    getScript('!{url_for(theme.asset.aplayer_js)}').then(() =>
+      getScript('!{url_for(theme.asset.meting_js)}')
+    ).catch(() => document.getElementById('nav-music')?.setAttribute('hidden', ''))
+  }
+  document.addEventListener('DOMContentLoaded', loadBlogPlayer, {once: true})

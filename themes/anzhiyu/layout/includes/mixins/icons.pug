@@ -1,0 +1,66 @@
+mixin icon(name, size=20)
+  svg.ae-icon(width=size height=size viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true')
+    case name
+      when 'search'
+        circle(cx='10.5' cy='10.5' r='7.2')
+        path(d='m16 16 5 5')
+      when 'moon'
+        path(d='M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z')
+      when 'sun'
+        circle(cx='12' cy='12' r='4')
+        path(d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5')
+      when 'clock'
+        circle(cx='12' cy='12' r='9')
+        path(d='M12 7v5l3.2 1.8')
+      when 'rewind'
+        path(d='M3 5v5h5M3.6 9a9 9 0 1 1 .4 7M12 7v5l3 2')
+      when 'menu'
+        path(d='M3 5h18M3 12h18M3 19h18')
+      when 'film'
+        rect(x='2' y='4' width='20' height='16' rx='2')
+        path(d='M6 4v16M18 4v16M2 9h4M2 15h4M18 9h4M18 15h4')
+      when 'bookmark'
+        path(d='M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5zM9 8h6')
+      when 'next'
+        path(d='m9 5 7 7-7 7')
+      when 'previous'
+        path(d='m15 5-7 7 7 7')
+      when 'down'
+        path(d='m6 9 6 6 6-6')
+      when 'right'
+        path(d='M4 12h16m-7-7 7 7-7 7')
+      when 'up-right'
+        path(d='M6 18 18 6M6 6h12v12')
+      when 'pin'
+        path(d='m15 3 6 6m-7-5-5 5-4 1 9 9 1-4 5-5M3 21l6-6')
+      when 'map'
+        path(d='M19.5 10c0 5.5-7.5 12-7.5 12s-7.5-6.5-7.5-12a7.5 7.5 0 0 1 15 0Z')
+        circle(cx='12' cy='10' r='2.5')
+      when 'calendar'
+        rect(x='3' y='5' width='18' height='16' rx='3')
+        path(d='M7.5 3v4m9-4v4M3 10h18')
+      when 'star'
+        path(d='m12 2 2.8 6.5L22 9l-5.4 4.9 1.7 7.1-6.3-3.8L5.7 21l1.7-7.1L2 9l7.2-.5L12 2Z' fill='currentColor' stroke-width='1.2')
+      when 'sound'
+        path(d='m8 8 11-5v16L8 14H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h4v6m-3 0 2 7h3l-2-7M22 9v4')
+      when 'shuffle'
+        path(d='M3 6h2c5 0 8 12 13 12h3m-4-4 4 4-4 4M3 18h2c2 0 3-1.6 4.5-3.5m5-6.5C16 6 17 6 19 6h2m-4-4 4 4-4 4')
+      when 'grid'
+        each row in [3,14]
+          each col in [3,14]
+            rect(x=col y=row width='7' height='7' rx='1.6')
+      when 'close'
+        path(d='m6 6 12 12M6 18 18 6')
+      when 'tag'
+        path(d='M3 3h9l10 10-9 9L3 12Z')
+        circle(cx='8' cy='8' r='1.2')
+      when 'plane'
+        path(d='M3 10 22 3l-7 18-4-8-8-3Zm8 3L22 3')
+      when 'code'
+        path(d='M7 7 2 12l5 5m10-10 5 5-5 5M14 4l-4 16')
+      when 'camera'
+        path(d='M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z')
+        circle(cx='12' cy='13' r='4')
+      when 'notebook'
+        rect(x='5' y='3' width='15' height='18' rx='2')
+        path(d='M3 7h4m-4 5h4m-4 5h4M11 8h5m-5 4h3')

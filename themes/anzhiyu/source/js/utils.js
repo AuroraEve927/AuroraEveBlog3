@@ -645,6 +645,8 @@ const anzhiyu = {
   },
   //切换音乐播放状态
   musicToggle: function (changePaly = true) {
+    const player = navMusicEl?.querySelector("meting-js")?.aplayer;
+    if (!player) return anzhiyu.snackbarShow("歌单暂时不可用，请稍后再试");
     if (!anzhiyu_musicFirst) {
       anzhiyu.musicBindEvent();
       anzhiyu_musicFirst = true;
@@ -665,7 +667,7 @@ const anzhiyu = {
       anzhiyu_musicPlaying = true;
       navMusicEl.classList.add("stretch");
     }
-    if (changePaly) document.querySelector("#nav-music meting-js").aplayer.toggle();
+    if (changePaly) player.toggle();
     rm && rm.hideRightMenu();
   },
   // 音乐伸缩
@@ -679,13 +681,13 @@ const anzhiyu = {
 
   //音乐上一曲
   musicSkipBack: function () {
-    navMusicEl.querySelector("meting-js").aplayer.skipBack();
+    navMusicEl?.querySelector("meting-js")?.aplayer?.skipBack();
     rm && rm.hideRightMenu();
   },
 
   //音乐下一曲
   musicSkipForward: function () {
-    navMusicEl.querySelector("meting-js").aplayer.skipForward();
+    navMusicEl?.querySelector("meting-js")?.aplayer?.skipForward();
     rm && rm.hideRightMenu();
   },
 
@@ -756,7 +758,7 @@ const anzhiyu = {
     }
 
     // 否则重新从服务器获取数据
-    fetch("/json/music.json")
+    fetch("/json/jsonmusic.json")
       .then(response => response.json())
       .then(songs => {
         const cacheData = {
@@ -815,11 +817,21 @@ const anzhiyu = {
     if (isChangeBg) {
       // player listswitch 会进入此处
       const musiccover = document.querySelector("#anMusic-page .aplayer-pic");
+      if (!musiccover || !anMusicBg) return;
       anMusicBg.style.backgroundImage = musiccover.style.backgroundImage;
     } else {
       // 第一次进入，绑定事件，改背景
-      let timer = setInterval(() => {
-        const musiccover = document.querySelector("#anMusic-page .aplayer-pic");
+      const page = document.getElementById("anMusic-page");
+      let attempts = 0;
+      const timer = setInterval(() => {
+        if (!page?.isConnected) return clearInterval(timer);
+        const musiccover = page.querySelector(".aplayer-pic");
+        if (!musiccover && ++attempts >= 80) {
+          clearInterval(timer);
+          const container = page.querySelector("#anMusic-page-meting");
+          if (container) container.textContent = "歌单暂时不可用，请稍后重试。";
+          return;
+        }
         // 确保player加载完成
         if (musiccover) {
           clearInterval(timer);
@@ -830,13 +842,13 @@ const anzhiyu = {
 
           // 暂停nav的音乐
           if (
-            document.querySelector("#nav-music meting-js").aplayer &&
+            document.querySelector("#nav-music meting-js")?.aplayer &&
             !document.querySelector("#nav-music meting-js").aplayer.audio.paused
           ) {
             anzhiyu.musicToggle();
           }
         }
-      }, 100);
+      }, 250);
     }
   },
   // 获取自定义播放列表
@@ -848,13 +860,18 @@ const anzhiyu = {
     const userId = "8152976493";
     const userServer = "netease";
     const anMusicPageMeting = document.getElementById("anMusic-page-meting");
-    if (urlParams.get("id") && urlParams.get("server")) {
-      const id = urlParams.get("id");
-      const server = urlParams.get("server");
-      anMusicPageMeting.innerHTML = `<meting-js id="${id}" server=${server} type="playlist" type="playlist" mutex="true" preload="auto" theme="var(--anzhiyu-main)" order="list" list-max-height="calc(100vh - 169px)!important"></meting-js>`;
-    } else {
-      anMusicPageMeting.innerHTML = `<meting-js id="${userId}" server="${userServer}" type="playlist" mutex="true" preload="auto" theme="var(--anzhiyu-main)" order="list" list-max-height="calc(100vh - 169px)!important"></meting-js>`;
-    }
+    if (!anMusicPageMeting) return;
+    const id = urlParams.get("id");
+    const server = urlParams.get("server");
+    const custom = /^[a-zA-Z0-9_-]{1,64}$/.test(id || "") && /^(netease|tencent|kugou|xiami|baidu)$/.test(server);
+    const player = document.createElement("meting-js");
+    const attributes = {
+      id: custom ? id : userId, server: custom ? server : userServer, type: "playlist",
+      mutex: "true", preload: "auto", theme: "var(--anzhiyu-main)", order: "list",
+      "list-max-height": "calc(100vh - 169px)!important"
+    };
+    Object.entries(attributes).forEach(([name, value]) => player.setAttribute(name, value));
+    anMusicPageMeting.replaceChildren(player);
     anzhiyu.changeMusicBg(false);
   },
   //隐藏今日推荐
@@ -978,7 +995,7 @@ const anzhiyu = {
         songs = cacheData.songs;
       } else {
         // 否则重新从服务器获取数据
-        const response = await fetch("/json/music.json");
+        const response = await fetch("/json/jsonmusic.json");
         songs = await response.json();
         cacheData.timestamp = currentTime;
         cacheData.songs = songs;
@@ -996,13 +1013,14 @@ const anzhiyu = {
   // 控制台音乐列表监听
   addEventListenerConsoleMusicList: function () {
     const navMusic = document.getElementById("nav-music");
-    if (!navMusic) return;
+    if (!navMusic || navMusic.dataset.listBound) return;
+    navMusic.dataset.listBound = "true";
     navMusic.addEventListener("click", e => {
       const aplayerList = navMusic.querySelector(".aplayer-list");
       const listBtn = navMusic.querySelector(
         "div.aplayer-info > div.aplayer-controller > div.aplayer-time.aplayer-time-narrow > button.aplayer-icon.aplayer-icon-menu svg"
       );
-      if (e.target != listBtn && aplayerList.classList.contains("aplayer-list-hide")) {
+      if (e.target != listBtn && aplayerList?.classList.contains("aplayer-list-hide")) {
         aplayerList.classList.remove("aplayer-list-hide");
       }
     });
@@ -1315,6 +1333,7 @@ const anzhiyu = {
   switchRightClickMenuHotReview: function () {
     const postComment = document.getElementById("post-comment");
     const menuCommentBarrageDom = document.getElementById("menu-commentBarrage");
+    if (!menuCommentBarrageDom) return;
     if (postComment) {
       menuCommentBarrageDom.style.display = "flex";
     } else {

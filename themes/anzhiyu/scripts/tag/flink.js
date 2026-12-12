@@ -25,7 +25,7 @@ const flinkFn = (args, content) => {
               <a href="${j.link}" title="${j.name}" class="cf-friends-link" target="_blank">
                 <div class="flink-item-icon">
                   <img class="no-lightbox cf-friends-avatar" src="${
-                    j.avatar
+                    j.avatar || urlFor(hexo.theme.config.error_img.flink)
                   }" onerror='this.onerror=null;this.src="${urlFor(hexo.theme.config.error_img.flink)}"' alt="${
           j.name
         }" />
@@ -44,14 +44,14 @@ const flinkFn = (args, content) => {
               <a href="${j.link}" title="${j.name}" target="_blank" class="flink-list-card cf-friends-link">
                 <div class="wrapper cover">
                     <img class="no-lightbox cover fadeIn" src="${
-                      j.siteshot
+                      j.siteshot || j.avatar || urlFor(hexo.theme.config.error_img.flink)
                     }" onerror='this.onerror=null;this.src="${urlFor(hexo.theme.config.error_img.flink)}"' alt="${
           j.name
         }" />
                 </div>
                 <div class="info">
                   <img class="no-lightbox cf-friends-avatar flink-avatar" src="${
-                    j.avatar
+                    j.avatar || urlFor(hexo.theme.config.error_img.flink)
                   }" onerror='this.onerror=null;this.src="${urlFor(hexo.theme.config.error_img.flink)}"' alt="${
           j.name
         }"/>

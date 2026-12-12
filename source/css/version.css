@@ -1,0 +1,65 @@
+#page-header #nav #nav-right .version-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--anzhiyu-card-border, #dfe6ef);
+  border-radius: 20px;
+  color: var(--anzhiyu-fontcolor);
+  background: var(--anzhiyu-card-bg);
+  font: 500 14px/1 "Microsoft YaHei", sans-serif;
+  white-space: nowrap;
+  transition: color .18s, border-color .18s;
+}
+#page-header #nav #nav-right .version-link:is(:hover, :focus-visible) {
+  color: var(--anzhiyu-theme);
+  border-color: currentColor;
+}
+@media (max-width: 600px) {
+  #page-header #nav #nav-right .version-link {
+    padding: 0 8px;
+    font-size: 12px;
+    height: 32px;
+    gap: 3px;
+  }
+  #nav-right:has(.version-link) #randomPost_button { display: none; }
+}
+@media (max-width: 420px) {
+  #nav #nav-group:has(.version-link) #site-name { font-size: 15px; }
+  #page-header #nav #nav-right:has(.version-link) > div { margin-left: 8px; }
+  #nav-right:has(.version-link) #center-console + label { display: none; }
+}
+
+@media (max-width: 480px) {
+  #page-header #nav #blog_name .title { font-size: 15px; }
+  #page-header #nav #blog_name .back-home-button { display: none; }
+}
+@media (max-width: 370px) {
+  #page-header #nav #blog_name .title { font-size: 13px; }
+  #page-header #nav:has(#search-button .site-page) { padding-inline: 9px; }
+}
+
+.comment-randomInfo .message-note { position: relative; display: inline-block; margin-left: 8px; }
+.message-note summary { color: var(--anzhiyu-main); cursor: pointer; font-size: 14px; }
+.comment-randomInfo .message-note p {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: min(245px, 70vw);
+  margin: 6px 0;
+  background: var(--anzhiyu-card-bg);
+  color: var(--anzhiyu-fontcolor);
+  border: 1px solid var(--anzhiyu-card-border);
+  box-shadow: 0 6px 30px #10244220;
+  border-radius: 12px;
+  padding: 12px 15px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
+  text-align: left;
+  white-space: normal;
+  z-index: 5;
+}

@@ -1,0 +1,11 @@
+script.
+  // The article and recent comments can become visible simultaneously.
+  window.loadBlogComments = (() => {
+    let pending
+    return () => {
+      if (window.twikoo) return Promise.resolve()
+      if (!pending) pending = getScript('!{url_for(theme.asset.twikoo)}')
+        .catch(error => { pending = null; throw error })
+      return pending
+    }
+  })()

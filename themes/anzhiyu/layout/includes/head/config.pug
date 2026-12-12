@@ -19,7 +19,7 @@
   let localSearch = 'undefined';
   if (theme.local_search && theme.local_search.enable) {
     localSearch = JSON.stringify({
-      path: theme.local_search.CDN ? theme.local_search.CDN : config.root + config.search.path,
+      path: theme.local_search.CDN || config.root + 'journal-search.json',
       preload: theme.local_search.preload,
       languages: {
         // search languages

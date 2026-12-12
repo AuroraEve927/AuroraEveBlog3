@@ -1,270 +1,247 @@
-window.addEventListener("load", () => {
-  let loadFlag = false;
-  let dataObj = [];
-  const $searchMask = document.getElementById("search-mask");
+(() => {
+  const dialog = document.getElementById('local-search')
+  const panel = dialog.querySelector('.ae-search-panel')
+  const input = panel.querySelector('input')
+  const results = panel.querySelector('#local-search-results')
+  const status = panel.querySelector('#loading-status')
+  const suggestions = panel.querySelector('.ae-suggestions')
+  const retry = panel.querySelector('[data-retry]')
+  const key = panel.querySelector('#time-key')
+  const retro = dialog.querySelector('#time-search')
+  const retroInput = retro.querySelector('input')
+  const retroResults = retro.querySelector('#retro-results')
+  const retroStatus = retro.querySelector('#retro-status')
+  const warp = dialog.querySelector('.time-warp')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  let index, pending, transition, opener
+  let failed = false
 
-  const openSearch = () => {
-    const bodyStyle = document.body.style;
-    bodyStyle.width = "100%";
-    bodyStyle.overflow = "hidden";
-    anzhiyu.animateIn($searchMask, "to_show 0.5s");
-    anzhiyu.animateIn(document.querySelector("#local-search .search-dialog"), "titleScale 0.5s");
-    setTimeout(() => {
-      document.querySelector("#local-search-input input").focus();
-    }, 100);
-    if (!loadFlag) {
-      search();
-      loadFlag = true;
+  function isSecret(value) {
+    const query = value.normalize('NFKC').toLowerCase().replace(/[\s:·-]/g, '')
+    return /^(?:(?:塞尔达|塞爾達)(?:传说|傳說)?(?:时之笛|時之笛|旷野之息|王国之泪)?|(?:thelegendof)?zelda(?:ocarinaoftime)?|时之笛|時之笛|ocarinaoftime)$/.test(query)
+  }
+
+  // Reuse the in-flight load and render only the latest query.
+  async function loadIndex() {
+    if (index || pending) return
+    failed = false
+    pending = fetch(GLOBAL_CONFIG.localSearch.path)
+    render()
+    try {
+      const response = await pending
+      if (!response.ok) throw new Error('Index unavailable')
+      const entries = await response.json()
+      index = entries.filter(entry => /^\/(?![\/\\])/.test(entry.url)).map(entry => ({
+        ...entry,
+        heading: entry.title.toLowerCase(),
+        labels: [...entry.tags, ...entry.categories].join(' ').toLowerCase(),
+        body: entry.content.toLowerCase()
+      }))
+    } catch {
+      failed = true
+    } finally {
+      pending = null
+      render()
     }
-    // shortcut: ESC
-    document.addEventListener("keydown", function f(event) {
-      if (event.code === "Escape") {
-        closeSearch();
-        document.removeEventListener("keydown", f);
+  }
+
+  function matching(terms, vintage) {
+    const source = vintage ? index.filter(entry => entry.archived) : index
+    if (!terms.length) return vintage ? source.reverse() : source.slice(0, 3)
+    const matches = []
+    for (const entry of source) {
+      let score = 0
+      for (const term of terms) {
+        if (entry.heading === term) score += 8
+        else if (entry.heading.includes(term)) score += 4
+        else if (entry.labels.includes(term)) score += 2
+        else if (entry.body.includes(term)) score++
+        else { score = 0; break }
       }
-    });
-  };
-
-  const closeSearch = () => {
-    const bodyStyle = document.body.style;
-    bodyStyle.width = "";
-    bodyStyle.overflow = "";
-    anzhiyu.animateOut(document.querySelector("#local-search .search-dialog"), "search_close .5s");
-    anzhiyu.animateOut($searchMask, "to_hide 0.5s");
-  };
-
-  const searchClickFn = () => {
-    document.querySelector("#search-button > .search").addEventListener("click", openSearch);
-    document.querySelector("#menu-search").addEventListener("click", openSearch);
-  };
-
-  const searchClickFnOnce = () => {
-    document.querySelector("#local-search .search-close-button").addEventListener("click", closeSearch);
-    $searchMask.addEventListener("click", closeSearch);
-    if (GLOBAL_CONFIG.localSearch.preload) dataObj = fetchData(GLOBAL_CONFIG.localSearch.path);
-  };
-
-  // check url is json or not
-  const isJson = url => {
-    const reg = /\.json$/;
-    return reg.test(url);
-  };
-
-  const fetchData = async path => {
-    let data = [];
-    const response = await fetch(path);
-    if (isJson(path)) {
-      data = await response.json();
-    } else {
-      const res = await response.text();
-      const t = await new window.DOMParser().parseFromString(res, "text/xml");
-      const a = await t;
-
-      data = [...a.querySelectorAll("entry")].map(item => {
-        let tagsArr = [];
-        if (item.querySelector("tags") && item.querySelector("tags").getElementsByTagName("tag")) {
-          Array.prototype.forEach.call(item.querySelector("tags").getElementsByTagName("tag"), function (item, index) {
-            tagsArr.push(item.textContent);
-          });
-        }
-        let content = item.querySelector("content") && item.querySelector("content").textContent;
-        let imgReg = /<img.*?(?:>|\/>)/gi; //匹配图片中的img标签
-        let srcReg = /src=[\'\"]?([^\'\"]*)[\'\"]?/i; // 匹配图片中的src
-        let arr = content.match(imgReg); //筛选出所有的img
-
-        let srcArr = [];
-        if (arr) {
-          for (let i = 0; i < arr.length; i++) {
-            let src = arr[i].match(srcReg);
-            // 获取图片地址
-            if (!src[1].indexOf("http")) srcArr.push(src[1]);
-          }
-        }
-
-        return {
-          title: item.querySelector("title").textContent,
-          content: content,
-          url: item.querySelector("url").textContent,
-          tags: tagsArr,
-          oneImage: srcArr && srcArr[0],
-        };
-      });
+      if (score) matches.push({ entry, score })
     }
-    if (response.ok) {
-      const $loadDataItem = document.getElementById("loading-database");
-      $loadDataItem.nextElementSibling.style.display = "block";
-      $loadDataItem.remove();
+    if (vintage) matches.reverse()
+    else matches.sort((a, b) => b.score - a.score)
+    return matches.map(match => match.entry)
+  }
+
+  function highlight(node, value, pattern) {
+    if (!pattern) {
+      node.textContent = value
+      return
     }
-    return data;
-  };
-
-  const search = () => {
-    if (!GLOBAL_CONFIG.localSearch.preload) {
-      dataObj = fetchData(GLOBAL_CONFIG.localSearch.path);
+    let start = 0
+    for (const match of value.matchAll(pattern)) {
+      const mark = document.createElement('mark')
+      mark.textContent = match[0]
+      node.append(value.slice(start, match.index), mark)
+      start = match.index + match[0].length
     }
-    const $input = document.querySelector("#local-search-input input");
-    const $resultContent = document.getElementById("local-search-results");
-    const $loadingStatus = document.getElementById("loading-status");
+    node.append(value.slice(start))
+  }
 
-    $input.addEventListener("input", function () {
-      const keywords = this.value.trim().toLowerCase().split(/[\s]+/);
-      if (keywords[0] !== "")
-        $loadingStatus.innerHTML = '<i class="anzhiyufont anzhiyu-icon-spinner anzhiyu-pulse-icon"></i>';
+  function render() {
+    if (!dialog.open) return
+    const vintage = !retro.hidden
+    const query = (vintage ? retroInput : input).value.trim()
+    const output = vintage ? retroResults : results
+    const message = vintage ? retroStatus : status
+    const secret = !vintage && isSecret(query)
+    const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
+    key.hidden = !secret
+    suggestions.hidden = Boolean(query)
+    retry.hidden = !failed
+    output.replaceChildren()
+    output.scrollTop = 0
+    if (!index) {
+      message.textContent = failed ? '文章索引加载失败，请检查网络后重试。' : '正在读取文章…'
+      return
+    }
+    const hits = matching(terms, vintage)
+    if (!terms.length) message.textContent = vintage ? '最早的文章 · 共 ' + hits.length + ' 篇' : '最近发布'
+    else if (hits.length) message.textContent = '找到 ' + hits.length + ' 篇文章'
+    else message.textContent = secret ? '没有找到文章，不过你发现了一个彩蛋。' : '没有找到相关文章，换个关键词试试。'
 
-      $resultContent.innerHTML = "";
-      let str = '<div class="search-result-list">';
-      if (keywords.length <= 0) return;
-      let count = 0;
-      // perform local searching
-      dataObj.then(data => {
-        data.forEach(data => {
-          let isMatch = true;
-          let dataTitle = data.title ? data.title.trim().toLowerCase() : "";
-          let dataTags = data.tags;
-          let oneImage = data.oneImage ?? "";
-          const dataContent = data.content
-            ? data.content
-                .trim()
-                .replace(/<[^>]+>/g, "")
-                .toLowerCase()
-            : "";
-          const dataUrl = data.url.startsWith("/") ? data.url : GLOBAL_CONFIG.root + data.url;
-          let indexTitle = -1;
-          let indexContent = -1;
-          let firstOccur = -1;
-          // only match articles with not empty titles and contents
-          if (dataTitle !== "" || dataContent !== "") {
-            keywords.forEach((keyword, i) => {
-              indexTitle = dataTitle.indexOf(keyword);
-              indexContent = dataContent.indexOf(keyword);
-              if (indexTitle < 0 && indexContent < 0) {
-                isMatch = false;
-              } else {
-                if (indexContent < 0) {
-                  indexContent = 0;
-                }
-                if (i === 0) {
-                  firstOccur = indexContent;
-                }
-              }
-            });
-          } else {
-            isMatch = false;
-          }
+    // Treat input as literal text. Never interpolate matches or article text into HTML.
+    const escaped = terms.map(word => word.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&'))
+    const pattern = terms.length ? new RegExp(escaped.sort((a, b) => b.length - a.length).join('|'), 'gi') : null
+    const fragment = document.createDocumentFragment()
+    for (const entry of hits) {
+      const link = document.createElement('a')
+      link.className = 'ae-hit'
+      link.href = (vintage ? '/classic' : '') + entry.url
+      if (vintage) {
+        link.setAttribute('data-version', '')
+        link.setAttribute('data-no-instant', '')
+      }
+      const title = document.createElement('strong')
+      const info = document.createElement('small')
+      const snippet = document.createElement('span')
+      highlight(title, entry.title, pattern)
+      const labels = [...new Set([...entry.tags, ...entry.categories])].slice(0, 3)
+      info.textContent = [entry.date, ...labels].join(' · ')
+      const first = terms.map(term => entry.body.indexOf(term)).find(i => i >= 0) || 0
+      const from = Math.max(first - 24, 0)
+      const end = from + (vintage ? 82 : 98)
+      const body = (from ? '…' : '') + entry.content.slice(from, end) + (entry.content.length > end ? '…' : '')
+      highlight(snippet, body, pattern)
+      link.append(title, info)
+      if (query || vintage) link.append(snippet)
+      fragment.append(link)
+    }
+    output.append(fragment)
+    if (!vintage) window.pjax?.refresh(output)
+  }
 
-          // show search results
-          if (isMatch) {
-            if (firstOccur >= 0) {
-              // cut out 130 characters
-              // let start = firstOccur - 30 < 0 ? 0 : firstOccur - 30
-              // let end = firstOccur + 50 > dataContent.length ? dataContent.length : firstOccur + 50
-              let start = firstOccur - 30;
-              let end = firstOccur + 100;
-              let pre = "";
-              let post = "";
+  // A quiet, original four-note chime, synthesized only after user activation.
+  function chime() {
+    if (reducedMotion.matches || !window.AudioContext) return
+    const audio = new AudioContext()
+    const notes = [659.25, 493.88, 587.33, 392]
+    notes.forEach((frequency, i) => {
+      const voice = audio.createOscillator()
+      const volume = audio.createGain()
+      const start = audio.currentTime + i * 0.12
+      voice.type = 'triangle'
+      voice.frequency.value = frequency
+      volume.gain.setValueAtTime(0, start)
+      volume.gain.linearRampToValueAtTime(.056, start + .012)
+      volume.gain.exponentialRampToValueAtTime(.0001, start + .45)
+      voice.connect(volume).connect(audio.destination)
+      voice.start(start)
+      voice.stop(start + .46)
+      if (i === notes.length - 1) voice.onended = () => audio.close()
+    })
+  }
 
-              if (start < 0) {
-                start = 0;
-              }
+  function showPresent() {
+    clearTimeout(transition)
+    warp.hidden = true
+    retro.hidden = true
+    panel.hidden = false
+    dialog.classList.remove('is-retro')
+    render()
+    input.focus()
+    input.select()
+  }
 
-              if (start === 0) {
-                end = 100;
-              } else {
-                pre = "...";
-              }
+  function travel() {
+    if (key.hidden || !warp.hidden) return
+    warp.hidden = false
+    try { chime() } catch { /* Sound is optional. */ }
+    transition = setTimeout(() => {
+      warp.hidden = true
+      panel.hidden = true
+      retro.hidden = false
+      dialog.classList.add('is-retro')
+      retroInput.value = ''
+      render()
+      retro.querySelector('[data-present]').focus()
+    }, reducedMotion.matches ? 0 : 900)
+  }
 
-              if (end > dataContent.length) {
-                end = dataContent.length;
-              } else {
-                post = "...";
-              }
+  function openSearch(source) {
+    if (dialog.open) return
+    opener = source
+    dialog.showModal()
+    document.documentElement.classList.add('search-open')
+    showPresent()
+    loadIndex()
+  }
 
-              let matchContent = dataContent.substring(start, end);
-
-              // highlight all keywords
-              keywords.forEach(keyword => {
-                const regS = new RegExp(keyword, "gi");
-                matchContent = matchContent.replace(regS, '<span class="search-keyword">' + keyword + "</span>");
-                dataTitle = dataTitle.replace(regS, '<span class="search-keyword">' + keyword + "</span>");
-              });
-
-              str += '<div class="local-search__hit-item">';
-              if (oneImage) {
-                str += `<div class="search-left"><img src=${oneImage} alt=${dataTitle} data-fancybox='gallery'>`;
-              } else {
-                str += '<div class="search-left" style="width:0">';
-              }
-
-              str += "</div>";
-
-              if (oneImage) {
-                str +=
-                  '<div class="search-right"><a href="' +
-                  dataUrl +
-                  '" class="search-result-title">' +
-                  dataTitle +
-                  "</a>";
-              } else {
-                str +=
-                  '<div class="search-right" style="width: 100%"><a href="' +
-                  dataUrl +
-                  '" class="search-result-title">' +
-                  dataTitle +
-                  "</a>";
-              }
-
-              count += 1;
-
-              if (dataContent !== "") {
-                str +=
-                  '<p class="search-result" onclick="pjax.loadUrl(`' +
-                  dataUrl +
-                  '`)">' +
-                  pre +
-                  matchContent +
-                  post +
-                  "</p>";
-              }
-              if (dataTags.length) {
-                str += '<div class="search-result-tags">';
-
-                for (let i = 0; i < dataTags.length; i++) {
-                  const element = dataTags[i].trim();
-
-                  str +=
-                    '<a class="tag-list" href="/tags/' +
-                    element +
-                    '/" data-pjax-state="" one-link-mark="yes">#' +
-                    element +
-                    "</a>";
-                }
-
-                str += "</div>";
-              }
-            }
-            str += "</div></div>";
-          }
-        });
-        if (count === 0) {
-          str +=
-            '<div id="local-search__hits-empty">' +
-            GLOBAL_CONFIG.localSearch.languages.hits_empty.replace(/\$\{query}/, this.value.trim()) +
-            "</div>";
-        }
-        str += "</div>";
-        $resultContent.innerHTML = str;
-        if (keywords[0] !== "") $loadingStatus.innerHTML = "";
-        window.pjax && window.pjax.refresh($resultContent);
-      });
-    });
-  };
-
-  searchClickFn();
-  searchClickFnOnce();
-
-  // pjax
-  window.addEventListener("pjax:complete", () => {
-    !anzhiyu.isHidden($searchMask) && closeSearch();
-    searchClickFn();
-  });
-});
+  document.addEventListener('click', event => {
+    const source = event.target.closest('#search-button .search, #menu-search')
+    if (!source) return
+    event.preventDefault()
+    openSearch(source)
+  })
+  document.addEventListener('keydown', event => {
+    if (event.isComposing || event.defaultPrevented || event.altKey || event.shiftKey || dialog.open) return
+    if (event.target.closest('input,textarea,select,[contenteditable="true"],dialog')) return
+    const command = event.ctrlKey || event.metaKey
+    if ((!command && event.key === '/') || (command && event.key.toLowerCase() === 'k')) {
+      event.preventDefault()
+      openSearch(document.activeElement)
+    }
+  })
+  dialog.addEventListener('click', event => {
+    const target = event.target
+    if (target === dialog || target.closest('.search-close-button')) dialog.close()
+    if (target.closest('[data-present]')) showPresent()
+    const suggestion = target.closest('[data-query]')
+    if (suggestion) {
+      input.value = suggestion.dataset.query
+      input.focus()
+      render()
+    }
+    if (target.closest('.ae-hit') && !event.ctrlKey && !event.metaKey) dialog.close()
+  })
+  dialog.addEventListener('close', () => {
+    document.documentElement.classList.remove('search-open')
+    clearTimeout(transition)
+    input.value = ''
+    if (opener?.isConnected) opener.focus({ preventScroll: true })
+  })
+  dialog.addEventListener('cancel', event => {
+    if (!retro.hidden || !warp.hidden) {
+      event.preventDefault()
+      showPresent()
+    }
+  })
+  input.addEventListener('input', render)
+  input.addEventListener('keydown', event => {
+    if (event.isComposing || event.key !== 'Enter') return
+    event.preventDefault()
+    if (!key.hidden) travel()
+    else results.querySelector('a')?.click()
+  })
+  retro.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault()
+    render()
+  })
+  retroInput.addEventListener('search', render)
+  key.addEventListener('click', travel)
+  retry.addEventListener('click', loadIndex)
+  document.addEventListener('pjax:send', () => { if (dialog.open) dialog.close() })
+  if (GLOBAL_CONFIG.localSearch.preload) loadIndex()
+})()

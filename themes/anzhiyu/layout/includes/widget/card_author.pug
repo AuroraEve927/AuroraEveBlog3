@@ -1,20 +1,27 @@
 if theme.aside.card_author.enable
-  .card-widget.card-info
-    .card-content
-      if theme.author_status.enable
-        .author-info__sayhi#author-info__sayhi(onclick="anzhiyu.changeSayHelloText()")
-      .author-info-avatar
-        img.avatar-img(src=url_for(theme.avatar.img) onerror=`this.onerror=null;this.src='` + url_for(theme.error_img.flink) + `'` alt="avatar")
-        if theme.author_status.enable && theme.author_status.statusImg
-          .author-status
-            img(src=url_for(theme.author_status.statusImg) class='g-status' alt="status")
-
-      .author-info__description!= theme.aside.card_author.description || config.description
-
-      if(theme.social)
-        .author-info__bottom-group
-          a.author-info__bottom-group-left(href=url_for(theme.aside.card_author.name_link))
-            h1.author-info__name=config.author
-            .author-info__desc=config.subtitle
-          .card-info-social-icons.is-center
-            !=fragment_cache('social', function(){return partial('includes/header/social')}) 
+  .card-widget.ae-profile
+    .ae-profile-banner
+      img.nolazyload(src='/images/home/xianghu.webp' width='420' height='130' alt='')
+    a.ae-profile-face(href='/about/' aria-label='了解 AuroraEve')
+      img.nolazyload(src='/images/home/avatar.webp' width='88' height='88' alt=config.author)
+    h2
+      a(href='/about/')= config.author
+    p 摄影 · 旅行 · 技术与生活
+    nav.ae-counts(aria-label='博客内容统计')
+      a(href='/archives/')
+        b= site.posts.length
+        | 文章
+      a(href='/categories/')
+        b= site.categories.length
+        | 分类
+      a(href='/tags/')
+        b= site.tags.length
+        | 标签
+    .ae-social
+      include ../header/social.pug
+      - const contact = theme.footer.socialBar.left.find(item => item.link.startsWith('mailto:'))
+      if contact
+        a(href=contact.link title='邮件' aria-label='邮件')
+          i.anzhiyufont(class=contact.icon)
+      a(href='/atom.xml' target='_blank' title='订阅 RSS' aria-label='订阅 RSS')
+        i.anzhiyufont.anzhiyu-icon-rss

@@ -1,8 +1,60 @@
 extends includes/layout.pug
 
 block content
-  include ./includes/mixins/post-ui.pug
+  include ./includes/mixins/icons.pug
   #recent-posts.recent-posts
-    include includes/categoryGroup.pug
-    +postUI
+    nav.ae-categories(aria-label='文章分类')
+      .ae-category-list
+        a(href='/' aria-current='page') 全部文章
+        - const categories = site.categories.sort('length', -1).toArray().filter(c => !c.parent)
+        each category in categories
+          a(href=url_for(category.path))= category.name
+      a.ae-all-categories(href='/categories/' title='浏览全部分类')
+        +icon('grid', 16)
+        | 更多
+    if is_current("/")
+      .ae-bookmark(hidden)
+        a(data-no-instant data-resume title='跳到上次阅读的位置')
+          span.ae-mark-icon
+            +icon('bookmark')
+          small 上次读到
+          strong
+          span.ae-read-track(aria-hidden='true')
+            i
+          output
+          span.ae-continue
+            | 继续阅读
+            +icon('right', 16)
+        button.ae-action(type='button' title='清除这条阅读记录' aria-label='清除这条阅读记录')
+          +icon('close', 18)
+    .ae-posts
+      - const latest = site.posts.sort('date', -1).first()
+      each article, i in page.posts.data
+        - const link = url_for(article.link || article.path)
+        - const title = article.title || article.slug
+        article.ae-post
+          a.ae-cover(href=link tabindex='-1' aria-hidden='true')
+            img.nolazyload(src=url_for(article.cover || '/images/home/lake.webp') width='840' height='420' loading=i > 1 ? 'lazy' : 'eager' decoding='async' alt='')
+            if article.sticky > 0
+              span.ae-badge
+                +icon('pin', 14)
+                | 置顶
+            else if article.slug === latest.slug
+              span.ae-badge 最新
+          .ae-post-body
+            h2
+              a.article-title(href=link)= title
+            - const summary = journal_summary(article)
+            if summary
+              p= summary
+            .ae-post-meta
+              time(datetime=date_xml(article.date))
+                +icon('calendar', 15)
+                = date(article.date, 'YYYY-MM-DD')
+              span
+                +icon('clock', 15)
+                = Math.max(1, min2read(article.content, {cn: 350, en: 160})) + ' 分钟'
+              - const tag = article.tags.first() || article.categories.first()
+              if tag
+                a(href=url_for(tag.path))= '# ' + tag.name
     include includes/pagination.pug

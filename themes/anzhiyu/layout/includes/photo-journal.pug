@@ -1,0 +1,31 @@
+include ./mixins/icons.pug
+- const frames = site.data.journal.frames
+if frames.length
+  dialog#ae-gallery(aria-label='沿途拾光')
+    .ae-viewfinder
+      .ae-filmhead
+        strong
+          +icon('film', 21)
+          | 沿途拾光
+        .ae-years(role='group' aria-label='选择年份')
+          each year in [...new Set(frames.map(item => item.date.slice(0, 4)))]
+            button(type='button' data-year=year)= year
+        button.ae-filmclose(type='button' aria-label='关闭相册' autofocus)
+          +icon('close')
+      figure.ae-negative
+        img.nolazyload(alt='')
+        button(type='button' data-move='-1' aria-label='上一张')
+          +icon('next')
+        button(type='button' data-move='1' aria-label='下一张')
+          +icon('next')
+      .ae-film-info(aria-live='polite' aria-atomic='true')
+        output
+        strong.ae-frame-title
+        time
+        a.ae-yearbook(href='/album/')
+          span
+          +icon('up-right', 16)
+      .ae-strip(role='group' aria-label='选择照片')
+        each item, i in frames
+          button(type='button' data-frame=i data-date=item.date aria-label=item.title)
+            img.nolazyload(alt='' data-photo='/images/home/' + item.photo + '.webp')

@@ -1,6 +1,7 @@
 menu:
+  首页: /
   文章:
-    隧道: /archives/ || anzhiyu-icon-box-archive
+    归档: /archives/ || anzhiyu-icon-box-archive
     分类: /categories/ || anzhiyu-icon-shapes
     标签: /tags/ || anzhiyu-icon-tags
 
@@ -21,7 +22,7 @@ menu:
 
   关于:
     关于本人: /about/ || anzhiyu-icon-paper-plane
-    #闲言碎语: /essay/ || anzhiyu-icon-lightbulb
+    即刻短文: /essay/ || anzhiyu-icon-lightbulb
     更新日志: /oldabout/ || anzhiyu-icon-lightbulb
     随便逛逛: javascript:toRandomPost() || anzhiyu-icon-shoe-prints1
   # 文章:
@@ -48,15 +49,18 @@ menu:
 # nav相关配置
 nav:
   enable: true #false
-  travelling: true #false
-  clock: true #false
+  travelling: false
+  clock: false
   menu:
     - title: 网页
       item:
-        - name: 博客
-          link: https://blog.auroraeve.com/
+        - name: 新版博客
+          link: /
           icon: /img/日出.png #/img/favicon.ico
         - name: 旧版博客
+          link: /classic/
+          icon: /img/日出.png
+        - name: 早期博客
           link: https://betablog.auroraeve.com/
           icon: /img/日出.png #/img/favicon.ico
     - title: 项目
@@ -214,7 +218,7 @@ error_404:
 post_meta:
   page: # Home Page
     date_type: created # created or updated or both 主页文章日期是创建日或者更新日或都显示
-    date_format: simple # date/relative/simple 显示日期还是相对日期 或者 简单日期
+    date_format: date
     categories: true # true or false 主页是否显示分类
     tags: true # true or false 主页是否显示标籤
     label: false # true or false 显示描述性文字
@@ -326,8 +330,8 @@ noticeOutdate:
   style: flat # style: simple/flat
   limit_day: 365 # When will it be shown
   position: top # position: top/bottom
-  message_prev: It has been
-  message_next: days since the last update, the content of the article may be outdated.
+  message_prev: '这篇文章上次更新于'
+  message_next: '天前，部分内容可能已过时。'
 
 # Share System (分享功能)
 # --------------------------------------
@@ -520,7 +524,7 @@ footer:
         link: https://v.douyin.com/ZJxcaZCCTFU/ #https://v.douyin.com/DwCpMEy/
         icon: anzhiyu-icon-tiktok
       - title: CC
-        link: /copyright
+        link: https://creativecommons.org/licenses/by-nc-sa/4.0/
         icon: anzhiyu-icon-copyright-line
   list:
     enable: false
@@ -563,7 +567,7 @@ footer:
     authorLink: /
     cc:
       enable: false
-      link: /copyright
+      link: https://creativecommons.org/licenses/by-nc-sa/4.0/
     linkList:
       - link: https://github.com/anzhiyu-c/hexo-theme-anzhiyu
         text: 主题
@@ -822,7 +826,7 @@ subtitle:
 
 # Loading Animation (加载动画)
 preloader:
-  enable: true
+  enable: false
   # source
   # 1. fullpage-loading
   # 2. pace (progress bar)
@@ -1093,26 +1097,30 @@ home_top:
   subTitle: 去感受路。 #万物可爱。
   siteText: AuroraEve.com
   category:
-    - name: 前端
-      path: /categories/前端开发/
-      shadow: var(--anzhiyu-shadow-blue)
-      class: blue
-      icon: anzhiyu-icon-dove
-    - name: 大学
-      path: /categories/大学生涯/
-      shadow: var(--anzhiyu-shadow-red)
-      class: red
-      icon: anzhiyu-icon-fire
-    - name: 生活
-      path: /categories/生活日常/
-      shadow: var(--anzhiyu-shadow-green)
-      class: green
-      icon: anzhiyu-icon-book
+    - name: 技术教程
+      path: /categories/教程/
+      icon: code
+    - name: 摄影相册
+      path: /album/
+      icon: camera
+    - name: 文章归档
+      path: /archives/
+      icon: notebook
+  featured:
+    - slug: 银河拱桥拍摄指南
+      photo: milky-way
+      caption: 梅干岭
+    - slug: 紫金港三件套晚霞延时
+      photo: campus
+      caption: 浙江大学紫金港校区
+    - slug: 摄影知识汇总
+      photo: star-trails
+      caption: 求是大讲堂
   default_descr: 再怎么看我也不知道怎么描述它的啦！
   swiper:
     enable: false
-    swiper_css: https://npm.elemecdn.com/anzhiyu-theme-static@1.0.0/swiper/swiper.min.css #swiper css依赖
-    swiper_js: https://npm.elemecdn.com/anzhiyu-theme-static@1.0.0/swiper/swiper.min.js #swiper js依赖
+    swiper_css: /vendor/swiper.min.css
+    swiper_js: /vendor/swiper.min.js
   banner:
     tips: 旧版博客
     title: Old-blog
@@ -1129,7 +1137,7 @@ friends_vue:
 
 # 深色模式粒子效果canvas
 universe:
-  enable: true
+  enable: false
 
 # 页面卡片顶部气泡升起效果
 bubble:
@@ -1137,7 +1145,7 @@ bubble:
 
 #  控制台打印信息
 console:
-  enable: true
+  enable: false
 
 # 51a统计配置
 LA:
@@ -1147,7 +1155,7 @@ LA:
 
 # 标签卖萌
 diytitle:
-  enable: true
+  enable: false
   leaveTitle: w(ﾟДﾟ)w 不要走！再看看嘛！
   backTitle: ♪(^∇^*)欢迎肥来！
 
@@ -1192,7 +1200,7 @@ ptool:
 
 # 欢迎语配置
 greetingBox:
-  enable: true #false #开启后必须配置下面的list对应的时间段，不然会出现小白条
+  enable: false
   default: 晚上好👋
   list:
     - greeting: 晚安😴
@@ -1306,6 +1314,26 @@ CDN:
 
   option:
     # main_css:
+    pjax: /vendor/pjax.min.js
+    fancybox: /vendor/fancybox.umd.js
+    fancybox_css: /vendor/fancybox.css
+    lazyload: /vendor/lazyload.iife.min.js
+    snackbar: /vendor/snackbar.min.js
+    snackbar_css: /vendor/snackbar.min.css
+    instantpage: /vendor/instantpage.js
+    waterfall: /vendor/waterfall.js
+    ali_iconfont_css: /vendor/ali_iconfont_css.css
+    accesskey_js: /vendor/accesskey.js
+    aplayer_css: /vendor/APlayer.min.css
+    aplayer_js: /vendor/APlayer.min.js
+    meting_js: /vendor/Meting2.min.js
+    twikoo: /vendor/twikoo.all.min.js
+    gsap_js: /vendor/gsap.min.js
+    countup_js: /vendor/countup.js
+    flickr_justified_gallery_js: /vendor/fjGallery.min.js
+    flickr_justified_gallery_css: /vendor/fjGallery.css
+    sharejs: /vendor/social-share.min.js
+    sharejs_css: /vendor/css/share.min.css
     # main:
     # utils:
     # translate:
