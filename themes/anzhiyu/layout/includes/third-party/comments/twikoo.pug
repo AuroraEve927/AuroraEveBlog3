@@ -3,45 +3,97 @@
 script.
   (() => {
     const container = document.getElementById('twikoo-wrap')
-    if (!container) return
+    if (!container || container.dataset.started) return
+    container.dataset.started = 'true'
+    const host = document.getElementById('post-comment') || container.parentElement
     const endpoint = { envId: '!{envId}', region: '!{region}' }
+    // Keep both historical URL keys (/path/ and /path/index.html) unchanged.
     const path = location.pathname.replace(/^\/classic\//, '/')
     const count = document.getElementById('twikoo-count')
     const visits = document.getElementById('twikoo_visitors')
-
+    const controller = new AbortController()
+    const { signal } = controller
+    let observer, loading, fill, ready = false
+    const deepLink = () => /^#(?:post-comment|twikoo|[a-f\d]{24,36})$/i.test(location.hash)
+    const live = () => !signal.aborted && host.isConnected
+    function fillDraft() {
+      if (!live() || !fill) return
+      const input = host.querySelector('.tk-submit textarea')
+      if (!input) return
+      const action = fill
+      fill = null
+      if (!input.value.trim() && action.friend) anzhiyu.addFriendLink()
+      else if (action.quote) {
+        const quoted = '> ' + action.quote.replace(/\n/g, '\n> ') + '\n\n'
+        if (!input.value.startsWith(quoted)) input.value = quoted + input.value
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      input.focus()
+      input.setSelectionRange(input.value.length, input.value.length)
+    }
+    function focusReply() {
+      if (!deepLink() || !live()) return
+      const target = document.getElementById(location.hash.slice(1))
+      if (target && target.classList.contains('tk-comment')) target.scrollIntoView({block:'start'})
+    }
     async function loadTwikoo() {
+      if (!live() || ready || loading) return
+      loading = true
+      observer?.disconnect()
+      host.setAttribute('aria-busy','true')
+      container.textContent = '正在加载留言…'
       try {
         await window.loadBlogComments()
-        if (!container.isConnected) return
-        // Check the hosted backend before mounting the third-party widget.
-        // Otherwise it leaves a spinner and an unhandled rejection when offline.
+        if (!live()) return
         const list = await twikoo.getCommentsCount({ ...endpoint, urls: [path], includeReply: false })
-        if (!container.isConnected) return
+        if (!live()) return
         if (count) count.textContent = list[0]?.count ?? 0
         await twikoo.init(Object.assign({
-          el: '#twikoo-wrap',
-          path,
-          ...endpoint,
+          el: '#twikoo-wrap', path, ...endpoint,
           onCommentLoaded: () => {
-            anzhiyu.loadLightbox(container.querySelectorAll('.tk-content img:not(.tk-owo-emotion)'))
+            if (!live()) return
+            anzhiyu.loadLightbox(host.querySelectorAll('.tk-content img:not(.tk-owo-emotion)'))
+            fillDraft()
+            if (!ready || deepLink()) focusReply()
           }
         }, !{JSON.stringify(option)}))
+        if (!live()) return
+        ready = true
+        fillDraft()
       } catch {
-        if (!container.isConnected) return
+        if (!live()) return
         if (count) count.textContent = '—'
         if (visits) visits.textContent = '—'
         const retry = document.createElement('button')
         retry.type = 'button'
         retry.textContent = '重新加载'
-        retry.addEventListener('click', () => {
-          container.textContent = '正在加载留言…'
-          loadTwikoo()
-        }, { once: true })
+        retry.addEventListener('click', loadTwikoo, { once: true })
         container.replaceChildren('留言区暂时无法加载。', retry)
+      } finally {
+        loading = false
+        host.removeAttribute('aria-busy')
       }
     }
-
+    host.addEventListener('ae:comment', event => {
+      fill = event.detail
+      if (ready) fillDraft()
+      else loadTwikoo()
+    }, {signal})
+    window.addEventListener('hashchange', () => {
+      if (deepLink()) ready ? focusReply() : loadTwikoo()
+    }, {signal})
+    document.addEventListener('pjax:send', () => {
+      observer?.disconnect()
+      controller.abort()
+    }, {once:true, signal})
     if ('!{use[0]}' !== 'Twikoo') window.loadOtherComment = loadTwikoo
-    else if (!{lazyload}) anzhiyu.loadComment(container, loadTwikoo)
-    else loadTwikoo()
+    else if (!{lazyload} && !location.pathname.startsWith('/classic/') && !deepLink() && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) loadTwikoo()
+      }, { rootMargin: '320px 0px' })
+      observer.observe(host)
+      const trigger = count?.closest('a')
+      trigger?.addEventListener('focus',loadTwikoo,{once:true,signal})
+      trigger?.addEventListener('pointerenter',loadTwikoo,{once:true,signal})
+    } else loadTwikoo()
   })()

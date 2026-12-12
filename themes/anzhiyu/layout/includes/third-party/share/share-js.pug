@@ -1,3 +1,10 @@
-.social-share(data-image=url_for(page.cover|| theme.avatar.img) data-sites= theme.sharejs.sites)
-link(rel='stylesheet' href=url_for(theme.asset.sharejs_css) media="print" onload="this.media='all'")
-script(src=url_for(theme.asset.sharejs) defer)
+- const shareURL = encodeURIComponent(urlNoIndex())
+- const shareTitle = encodeURIComponent(page.title)
+- const networks = {facebook: ['Facebook','https://www.facebook.com/sharer/sharer.php?u='+shareURL],twitter: ['X / Twitter','https://twitter.com/intent/tweet?url='+shareURL+'&text='+shareTitle],weibo: ['微博','https://service.weibo.com/share/share.php?url='+shareURL+'&title='+shareTitle],qq: ['QQ','https://connect.qq.com/widget/shareqq/index.html?url='+shareURL+'&title='+shareTitle]}
+.social-share(role="group" aria-label="分享文章")
+  each key in theme.sharejs.sites.split(',').map(s => s.trim())
+    if key === 'wechat'
+      button.social-share-icon.icon-wechat(type="button" aria-label="分享到微信" title="分享到微信" data-qr-toggle aria-haspopup="dialog")
+    else if networks[key]
+      - const label = '分享到' + networks[key][0]
+      a.social-share-icon(class='icon-'+key href=networks[key][1] title=label aria-label=label target="_blank" rel="external nofollow noopener noreferrer")

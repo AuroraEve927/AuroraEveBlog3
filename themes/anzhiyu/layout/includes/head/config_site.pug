@@ -24,7 +24,7 @@ script#config-diff.
     configTitle: '!{config.title}',
     title: '!{titleVal}',
     postAI: '!{page.ai}',
-    pageFillDescription: '!{get_page_fill_description()}',
+    pageFillDescription: !{JSON.stringify(page.ai && theme.post_head_ai_description && theme.post_head_ai_description.enable ? get_page_fill_description() : meta.description).replace(/</g, '\\u003c')},
     isPost: !{is_post()},
     isHome: !{is_home()},
     isHighlightShrink: !{isHighlightShrink},

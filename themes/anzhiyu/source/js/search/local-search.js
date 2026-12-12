@@ -198,6 +198,7 @@
   document.addEventListener('keydown', event => {
     if (event.isComposing || event.defaultPrevented || event.altKey || event.shiftKey || dialog.open) return
     if (event.target.closest('input,textarea,select,[contenteditable="true"],dialog')) return
+    if (document.querySelector('#sidebar-menus.open, #console.show, #console.reward-show')) return
     const command = event.ctrlKey || event.metaKey
     if ((!command && event.key === '/') || (command && event.key.toLowerCase() === 'k')) {
       event.preventDefault()

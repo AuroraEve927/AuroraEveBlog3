@@ -1,0 +1,22 @@
+- const friends = friend_sites(site.data.link)
+if theme.friends_vue && theme.friends_vue.enable
+  if theme.friends_vue.apiurl
+    .title-h2-a
+      .title-h2-a-left
+        strong 钓鱼
+        button.random-post-start(type="button" onclick="fetchRandomPost()" aria-label="随机一篇文章") 换一篇
+      a.random-post-all(href="/link/") 全部友链
+    #random-post
+    script(defer data-pjax src=url_for(theme.asset.random_friends_post_js))
+  else if friends.length
+    .ae-visit
+      #random-post(aria-live="polite" aria-atomic="true")
+        span.ae-kicker 去串门
+        each friend, i in friends
+          a.ae-neighbor(href=friend.link target="_blank" rel="noopener noreferrer" hidden=i!==0)
+            strong= friend.name
+            span= friend.descr
+            span(aria-hidden="true") ↗
+      button.random-post-start.ae-primary(type="button" disabled=friends.length<2)
+        i.anzhiyufont.anzhiyu-icon-arrow-rotate-right(aria-hidden="true")
+        |  换一家

@@ -95,7 +95,7 @@ const anzhiyu = {
     if ("scrollBehavior" in document.documentElement.style) {
       window.scrollTo({
         top: pos,
-        behavior: "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
       });
       return;
     }
@@ -197,13 +197,14 @@ const anzhiyu = {
     if (service === "fancybox") {
       Array.from(ele).forEach(i => {
         if (i.parentNode.tagName !== "A") {
-          const dataSrc = i.dataset.lazySrc || i.src;
+          const dataSrc = i.dataset.original || i.dataset.lazySrc || i.src;
           const dataCaption = i.title || i.alt || "";
           anzhiyu.wrap(i, "a", {
             href: dataSrc,
             "data-fancybox": "gallery",
             "data-caption": dataCaption,
-            "data-thumb": dataSrc,
+            "data-thumb": i.dataset.lazySrc || i.src,
+            "aria-label": "查看大图 · " + (dataCaption || "正文配图"),
           });
         }
       });
@@ -211,6 +212,28 @@ const anzhiyu = {
       if (!window.fancyboxRun) {
         Fancybox.bind("[data-fancybox]", {
           Hash: false,
+          // Keep the same image visible when the original host is unavailable.
+          // Only use the local preview associated with this exact link.
+          on: {
+            error(viewer, event, slide) {
+              const preview = slide.triggerEl?.querySelector("img");
+              const local = preview?.getAttribute("src");
+              if (!local?.startsWith("/images/") || !preview.dataset.original) return;
+              event.preventDefault();
+              viewer.hideLoading(slide);
+              viewer.clearContent(slide);
+              const box = document.createElement("div");
+              box.className = "ae-box-preview";
+              const image = new Image();
+              image.alt = preview.alt;
+              image.src = local;
+              const note = document.createElement("span");
+              note.textContent = "原图暂时无法载入，正在显示站内预览";
+              box.append(image, note);
+              viewer.setContent(slide, box);
+            }
+          },
+          l10n: { IMAGE_ERROR: "图片暂时无法显示", CLOSE: "关闭", NEXT: "下一张", PREV: "上一张" },
           Thumbs: {
             autoStart: false,
           },
@@ -428,7 +451,7 @@ const anzhiyu = {
         localStorage.removeItem("commentBarrageSwitch");
       }
     }
-    rm && rm.hideRightMenu();
+    window.rm?.hideRightMenu?.();
   },
   initPaginationObserver: () => {
     const commentElement = document.getElementById("post-comment");
@@ -482,10 +505,16 @@ const anzhiyu = {
   },
   scrollByMouseWheel: function ($list, $target) {
     const scrollHandler = function (e) {
-      $list.scrollLeft -= e.wheelDelta / 2;
+      // Leave zoom, trackpads, and scrolling past the end to the browser.
+      if (e.ctrlKey || e.shiftKey || e.deltaX || !e.deltaY || !e.cancelable) return;
+      const left = $list.scrollLeft;
+      const limit = $list.scrollWidth - $list.clientWidth;
+      if (limit < 1 || (e.deltaY < 0 ? left <= 1 : left >= limit - 1)) return;
+      const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? $list.clientWidth : 1;
+      $list.scrollBy({ left: e.deltaY * scale, behavior: "instant" });
       e.preventDefault();
     };
-    $list.addEventListener("mousewheel", scrollHandler, { passive: false });
+    $list.addEventListener("wheel", scrollHandler, { passive: false });
     if ($target) {
       $target.classList.add("selected");
       $list.scrollLeft = $target.offsetLeft - $list.offsetLeft - ($list.offsetWidth - $target.offsetWidth) / 2;
@@ -500,7 +529,7 @@ const anzhiyu = {
 
       let $catalog = null;
       catalogListItems.forEach(item => {
-        if (pathname.startsWith(item.id)) {
+        if (pathname === item.id) {
           $catalog = item;
           return;
         }
@@ -572,7 +601,7 @@ const anzhiyu = {
   // 修改即刻中的时间显示
   changeTimeInEssay: function () {
     document.querySelector("#bber") &&
-      document.querySelectorAll("#bber time").forEach(function (e) {
+      document.querySelectorAll("#bber time.datatime").forEach(function (e) {
         var t = e,
           datetime = t.getAttribute("datetime");
         (t.innerText = anzhiyu.diffDate(datetime, true)), (t.style.display = "inline");
@@ -581,7 +610,7 @@ const anzhiyu = {
   // 修改相册集中的时间
   changeTimeInAlbumDetail: function () {
     document.querySelector("#album_detail") &&
-      document.querySelectorAll("#album_detail time").forEach(function (e) {
+      document.querySelectorAll("#album_detail time:not(.ae-date)").forEach(function (e) {
         var t = e,
           datetime = t.getAttribute("datetime");
         (t.innerText = anzhiyu.diffDate(datetime, true)), (t.style.display = "inline");
@@ -655,20 +684,20 @@ const anzhiyu = {
     let msgPause = '<i class="anzhiyufont anzhiyu-icon-pause"></i><span>暂停音乐</span>';
     if (anzhiyu_musicPlaying) {
       navMusicEl.classList.remove("playing");
-      document.getElementById("menu-music-toggle").innerHTML = msgPlay;
+      if (document.getElementById("menu-music-toggle")) document.getElementById("menu-music-toggle").innerHTML = msgPlay;
       document.getElementById("nav-music-hoverTips").innerHTML = "音乐已暂停";
       document.querySelector("#consoleMusic").classList.remove("on");
       anzhiyu_musicPlaying = false;
       navMusicEl.classList.remove("stretch");
     } else {
       navMusicEl.classList.add("playing");
-      document.getElementById("menu-music-toggle").innerHTML = msgPause;
+      if (document.getElementById("menu-music-toggle")) document.getElementById("menu-music-toggle").innerHTML = msgPause;
       document.querySelector("#consoleMusic").classList.add("on");
       anzhiyu_musicPlaying = true;
       navMusicEl.classList.add("stretch");
     }
     if (changePaly) player.toggle();
-    rm && rm.hideRightMenu();
+    window.rm?.hideRightMenu?.();
   },
   // 音乐伸缩
   musicTelescopic: function () {
@@ -682,13 +711,13 @@ const anzhiyu = {
   //音乐上一曲
   musicSkipBack: function () {
     navMusicEl?.querySelector("meting-js")?.aplayer?.skipBack();
-    rm && rm.hideRightMenu();
+    window.rm?.hideRightMenu?.();
   },
 
   //音乐下一曲
   musicSkipForward: function () {
     navMusicEl?.querySelector("meting-js")?.aplayer?.skipForward();
-    rm && rm.hideRightMenu();
+    window.rm?.hideRightMenu?.();
   },
 
   //获取音乐中的名称
@@ -744,272 +773,6 @@ const anzhiyu = {
   hideLoading: function () {
     document.getElementById("loading-box").classList.add("loaded");
   },
-  // 将音乐缓存播放
-  cacheAndPlayMusic() {
-    let data = localStorage.getItem("musicData");
-    if (data) {
-      data = JSON.parse(data);
-      const currentTime = new Date().getTime();
-      if (currentTime - data.timestamp < 24 * 60 * 60 * 1000) {
-        // 如果缓存的数据没有过期，直接使用
-        anzhiyu.playMusic(data.songs);
-        return;
-      }
-    }
-
-    // 否则重新从服务器获取数据
-    fetch("/json/jsonmusic.json")
-      .then(response => response.json())
-      .then(songs => {
-        const cacheData = {
-          timestamp: new Date().getTime(),
-          songs: songs,
-        };
-        localStorage.setItem("musicData", JSON.stringify(cacheData));
-        anzhiyu.playMusic(songs);
-      });
-  },
-  // 播放音乐
-  playMusic(songs) {
-    const anMusicPage = document.getElementById("anMusic-page");
-    const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
-    const randomIndex = Math.floor(Math.random() * songs.length);
-    const randomSong = songs[randomIndex];
-    const allAudios = metingAplayer.list.audios;
-    if (!selectRandomSong.includes(randomSong.name)) {
-      // 如果随机到的歌曲已经未被随机到过，就添加进metingAplayer.list
-      metingAplayer.list.add([randomSong]);
-      // 播放最后一首(因为是添加到了最后)
-      metingAplayer.list.switch(allAudios.length);
-      // 添加到已被随机的歌曲列表
-      selectRandomSong.push(randomSong.name);
-    } else {
-      // 随机到的歌曲已经在播放列表中了
-      // 直接继续随机直到随机到没有随机过的歌曲，如果全部随机过了就切换到对应的歌曲播放即可
-      let songFound = false;
-      while (!songFound) {
-        const newRandomIndex = Math.floor(Math.random() * songs.length);
-        const newRandomSong = songs[newRandomIndex];
-        if (!selectRandomSong.includes(newRandomSong.name)) {
-          metingAplayer.list.add([newRandomSong]);
-          metingAplayer.list.switch(allAudios.length);
-          selectRandomSong.push(newRandomSong.name);
-          songFound = true;
-        }
-        // 如果全部歌曲都已被随机过，跳出循环
-        if (selectRandomSong.length === songs.length) {
-          break;
-        }
-      }
-      if (!songFound) {
-        // 如果全部歌曲都已被随机过，切换到对应的歌曲播放
-        const palyMusicIndex = allAudios.findIndex(song => song.name === randomSong.name);
-        if (palyMusicIndex != -1) metingAplayer.list.switch(palyMusicIndex);
-      }
-    }
-
-    console.info("已随机歌曲：", selectRandomSong, "本次随机歌曲：", randomSong.name);
-  },
-  // 音乐节目切换背景
-  changeMusicBg: function (isChangeBg = true) {
-    const anMusicBg = document.getElementById("an_music_bg");
-
-    if (isChangeBg) {
-      // player listswitch 会进入此处
-      const musiccover = document.querySelector("#anMusic-page .aplayer-pic");
-      if (!musiccover || !anMusicBg) return;
-      anMusicBg.style.backgroundImage = musiccover.style.backgroundImage;
-    } else {
-      // 第一次进入，绑定事件，改背景
-      const page = document.getElementById("anMusic-page");
-      let attempts = 0;
-      const timer = setInterval(() => {
-        if (!page?.isConnected) return clearInterval(timer);
-        const musiccover = page.querySelector(".aplayer-pic");
-        if (!musiccover && ++attempts >= 80) {
-          clearInterval(timer);
-          const container = page.querySelector("#anMusic-page-meting");
-          if (container) container.textContent = "歌单暂时不可用，请稍后重试。";
-          return;
-        }
-        // 确保player加载完成
-        if (musiccover) {
-          clearInterval(timer);
-          // 绑定事件
-          anzhiyu.addEventListenerMusic();
-          // 确保第一次能够正确替换背景
-          anzhiyu.changeMusicBg();
-
-          // 暂停nav的音乐
-          if (
-            document.querySelector("#nav-music meting-js")?.aplayer &&
-            !document.querySelector("#nav-music meting-js").aplayer.audio.paused
-          ) {
-            anzhiyu.musicToggle();
-          }
-        }
-      }, 250);
-    }
-  },
-  // 获取自定义播放列表
-  getCustomPlayList: function () {
-    if (!window.location.pathname.startsWith("/music/")) {
-      return;
-    }
-    const urlParams = new URLSearchParams(window.location.search);
-    const userId = "8152976493";
-    const userServer = "netease";
-    const anMusicPageMeting = document.getElementById("anMusic-page-meting");
-    if (!anMusicPageMeting) return;
-    const id = urlParams.get("id");
-    const server = urlParams.get("server");
-    const custom = /^[a-zA-Z0-9_-]{1,64}$/.test(id || "") && /^(netease|tencent|kugou|xiami|baidu)$/.test(server);
-    const player = document.createElement("meting-js");
-    const attributes = {
-      id: custom ? id : userId, server: custom ? server : userServer, type: "playlist",
-      mutex: "true", preload: "auto", theme: "var(--anzhiyu-main)", order: "list",
-      "list-max-height": "calc(100vh - 169px)!important"
-    };
-    Object.entries(attributes).forEach(([name, value]) => player.setAttribute(name, value));
-    anMusicPageMeting.replaceChildren(player);
-    anzhiyu.changeMusicBg(false);
-  },
-  //隐藏今日推荐
-  hideTodayCard: function () {
-    if (document.getElementById("todayCard")) {
-      document.getElementById("todayCard").classList.add("hide");
-      const topGroup = document.querySelector(".topGroup");
-      const recentPostItems = topGroup.querySelectorAll(".recent-post-item");
-      recentPostItems.forEach(item => {
-        item.style.display = "flex";
-      });
-    }
-  },
-
-  // 监听音乐背景改变
-  addEventListenerMusic: function () {
-    const anMusicPage = document.getElementById("anMusic-page");
-    const aplayerIconMenu = anMusicPage.querySelector(".aplayer-info .aplayer-time .aplayer-icon-menu");
-    const anMusicBtnGetSong = anMusicPage.querySelector("#anMusicBtnGetSong");
-    const anMusicRefreshBtn = anMusicPage.querySelector("#anMusicRefreshBtn");
-    const anMusicSwitchingBtn = anMusicPage.querySelector("#anMusicSwitching");
-    const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
-    //初始化音量
-    metingAplayer.volume(0.8, true);
-    metingAplayer.on("loadeddata", function () {
-      anzhiyu.changeMusicBg();
-    });
-
-    aplayerIconMenu.addEventListener("click", function () {
-      document.getElementById("menu-mask").style.display = "block";
-      document.getElementById("menu-mask").style.animation = "0.5s ease 0s 1 normal none running to_show";
-      anMusicPage.querySelector(".aplayer.aplayer-withlist .aplayer-list").style.opacity = "1";
-    });
-
-    function anMusicPageMenuAask() {
-      if (window.location.pathname != "/music/") {
-        document.getElementById("menu-mask").removeEventListener("click", anMusicPageMenuAask);
-        return;
-      }
-
-      anMusicPage.querySelector(".aplayer-list").classList.remove("aplayer-list-hide");
-    }
-
-    document.getElementById("menu-mask").addEventListener("click", anMusicPageMenuAask);
-
-    // 监听增加单曲按钮
-    anMusicBtnGetSong.addEventListener("click", () => {
-      if (changeMusicListFlag) {
-        const anMusicPage = document.getElementById("anMusic-page");
-        const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
-        const allAudios = metingAplayer.list.audios;
-        const randomIndex = Math.floor(Math.random() * allAudios.length);
-        // 随机播放一首
-        metingAplayer.list.switch(randomIndex);
-      } else {
-        anzhiyu.cacheAndPlayMusic();
-      }
-    });
-    anMusicRefreshBtn.addEventListener("click", () => {
-      localStorage.removeItem("musicData");
-      anzhiyu.snackbarShow("已移除相关缓存歌曲");
-    });
-    anMusicSwitchingBtn.addEventListener("click", () => {
-      anzhiyu.changeMusicList();
-    });
-
-    // 默认加载的歌单
-    if (GLOBAL_CONFIG.music_page_default === "custom") {
-      anzhiyu.changeMusicList();
-    }
-
-    // 监听键盘事件
-    //空格控制音乐
-    document.addEventListener("keydown", function (event) {
-      //暂停开启音乐
-      if (event.code === "Space") {
-        event.preventDefault();
-        metingAplayer.toggle();
-      }
-      //切换下一曲
-      if (event.keyCode === 39) {
-        event.preventDefault();
-        metingAplayer.skipForward();
-      }
-      //切换上一曲
-      if (event.keyCode === 37) {
-        event.preventDefault();
-        metingAplayer.skipBack();
-      }
-      //增加音量
-      if (event.keyCode === 38) {
-        if (musicVolume <= 1) {
-          musicVolume += 0.1;
-          metingAplayer.volume(musicVolume, true);
-        }
-      }
-      //减小音量
-      if (event.keyCode === 40) {
-        if (musicVolume >= 0) {
-          musicVolume += -0.1;
-          metingAplayer.volume(musicVolume, true);
-        }
-      }
-    });
-  },
-  // 切换歌单
-  changeMusicList: async function () {
-    const anMusicPage = document.getElementById("anMusic-page");
-    const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
-    const currentTime = new Date().getTime();
-    const cacheData = JSON.parse(localStorage.getItem("musicData")) || { timestamp: 0 };
-    let songs = [];
-
-    if (changeMusicListFlag) {
-      songs = defaultPlayMusicList;
-    } else {
-      // 保存当前默认播放列表，以使下次可以切换回来
-      defaultPlayMusicList = metingAplayer.list.audios;
-      // 如果缓存的数据没有过期，直接使用
-      if (currentTime - cacheData.timestamp < 24 * 60 * 60 * 1000) {
-        songs = cacheData.songs;
-      } else {
-        // 否则重新从服务器获取数据
-        const response = await fetch("/json/jsonmusic.json");
-        songs = await response.json();
-        cacheData.timestamp = currentTime;
-        cacheData.songs = songs;
-        localStorage.setItem("musicData", JSON.stringify(cacheData));
-      }
-    }
-
-    // 清除当前播放列表并添加新的歌曲
-    metingAplayer.list.clear();
-    metingAplayer.list.add(songs);
-
-    // 切换标志位
-    changeMusicListFlag = !changeMusicListFlag;
-  },
   // 控制台音乐列表监听
   addEventListenerConsoleMusicList: function () {
     const navMusic = document.getElementById("nav-music");
@@ -1025,22 +788,6 @@ const anzhiyu = {
       }
     });
   },
-  // 监听按键
-  toPage: function () {
-    var toPageText = document.getElementById("toPageText"),
-      toPageButton = document.getElementById("toPageButton"),
-      pageNumbers = document.querySelectorAll(".page-number"),
-      lastPageNumber = Number(pageNumbers[pageNumbers.length - 1].innerHTML),
-      pageNumber = Number(toPageText.value);
-
-    if (!isNaN(pageNumber) && pageNumber >= 1 && Number.isInteger(pageNumber)) {
-      var url = "/page/" + (pageNumber > lastPageNumber ? lastPageNumber : pageNumber) + "/";
-      toPageButton.href = pageNumber === 1 ? "/" : url;
-    } else {
-      toPageButton.href = "javascript:void(0);";
-    }
-  },
-
   //删除多余的class
   removeBodyPaceClass: function () {
     document.body.className = "pace-done";
@@ -1172,7 +919,7 @@ const anzhiyu = {
     if (document.getElementById("qrcode")) {
       document.getElementById("qrcode").innerHTML = "";
       var qrcode = new QRCode(document.getElementById("qrcode"), {
-        text: window.location.href,
+        text: document.getElementById("qrcode").dataset.address || window.location.href,
         width: 250,
         height: 250,
         colorDark: "#000",
@@ -1194,6 +941,7 @@ const anzhiyu = {
   //添加赞赏蒙版
   addRewardMask: function () {
     if (!document.querySelector(".reward-main")) return;
+    document.querySelector(".reward-button")?.setAttribute("aria-expanded", "true");
     document.querySelector(".reward-main").style.display = "flex";
     document.querySelector(".reward-main").style.zIndex = "102";
     document.getElementById("quit-box").style.display = "flex";
@@ -1201,6 +949,7 @@ const anzhiyu = {
   // 移除赞赏蒙版
   removeRewardMask: function () {
     if (!document.querySelector(".reward-main")) return;
+    document.querySelector(".reward-button")?.setAttribute("aria-expanded", "false");
     document.querySelector(".reward-main").style.display = "none";
     document.getElementById("quit-box").style.display = "none";
   },
@@ -1288,14 +1037,14 @@ const anzhiyu = {
         // 滚动到初始位置并更新按钮内容
         items.scroll({
           left: 0,
-          behavior: "smooth",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         });
         nextButton.innerHTML = '<i class="anzhiyufont anzhiyu-icon-angle-double-right"></i>';
       } else {
         // 滚动到下一个视图
         items.scrollBy({
           left: itemsWidth,
-          behavior: "smooth",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         });
       }
     } else {

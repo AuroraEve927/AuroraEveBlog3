@@ -7,8 +7,9 @@
     "clean": "hexo clean",
     "deploy": "hexo deploy",
     "server": "hexo server",
-    "test": "node --test tests/site.test.cjs",
-    "test:browser": "node tests/browser.cjs"
+    "test": "node --test tests/site.test.cjs tests/release.test.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "test:journeys": "node tests/journeys.cjs"
   },
   "hexo": {
     "version": "7.3.0"

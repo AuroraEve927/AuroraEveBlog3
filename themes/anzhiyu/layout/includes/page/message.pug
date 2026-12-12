@@ -1,0 +1,18 @@
+- const letter = config.envelope_comment
+#article-container.ae-guestbook
+  #maincontent
+    details#form-wrap(open)
+      summary
+        span.ae-kicker GUESTBOOK
+        span= '来自' + config.author + '的留言'
+      #envelope
+        img#beforeimg.letter-flap.no-lightbox.nolazyload(src=letter.custom_pic.beforeimg alt="" width=530 height=316)
+        .ae-letter.formmain
+          img.headerimg.no-lightbox.nolazyload(src=letter.custom_pic.cover alt="" width=960 height=590)
+          .ae-letter-message
+            each line in letter.message
+              p= line
+          img.bottomimg.no-lightbox.nolazyload(src=letter.custom_pic.line alt="" width=1060 height=52 loading='lazy')
+          p.ae-letter-sign= letter.bottom
+        img#afterimg.letter-front.no-lightbox.nolazyload(src=letter.custom_pic.afterimg alt="" width=530 height=260)
+    a.ae-primary(href="#post-comment" data-open-comment) 写下留言

@@ -1,0 +1,9 @@
+mixin topics(type)
+  - const topics = topic_list(type)
+  - const cats = type === 'categories'
+  nav.ae-topic-grid(aria-label=cats?'按分类查看':'按标签查看')
+    each topic in topics
+      a(href=topic.url id=topic.url)
+        span.ae-topic-symbol(aria-hidden="true")= cats ? (topic.parent?'↳':'◫') : '#'
+        span.ae-topic-name= topic.label
+        span.ae-topic-count= topic.count + ' 篇'

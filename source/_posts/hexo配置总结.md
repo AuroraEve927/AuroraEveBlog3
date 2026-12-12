@@ -41,7 +41,7 @@ post_copyright:
   license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
 ```
 
-author_href: https://blog.auroraeve.com/（你的主页链接）
+author_href: [https://blog.auroraeve.com/](https://blog.auroraeve.com/)（你的主页链接）
 
 接着修改文章链接
 
@@ -58,7 +58,7 @@ pretty_urls:
   trailing_html: true # Set to false to remove trailing '.html' from permalinks
 ```
 
-url: http://example.com（修改为你的主页链接）
+url: `http://example.com`（修改为你的主页链接）
 
 3、RSS功能
 

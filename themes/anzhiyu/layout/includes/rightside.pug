@@ -19,7 +19,7 @@ mixin rightsideItem(array)
             i.anzhiyufont.anzhiyu-icon-arrows-left-right
       when 'toc'
         if showToc
-          button#mobile-toc-button.close(type="button" title=_p("rightside.toc"))
+          button#mobile-toc-button.close(type="button" title=_p("rightside.toc") aria-label="文章目录" aria-controls="card-toc" aria-expanded="false")
             i.anzhiyufont.anzhiyu-icon-list-ul
       when 'chat'
         if chat_btn && (theme.chatra.enable || theme.tidio.enable || theme.daovoice.enable || theme.crisp.enable)
@@ -45,15 +45,15 @@ mixin rightsideItem(array)
   #rightside-config-show
     if enable
       if hide
-        button#rightside-config(type="button" title=_p("rightside.setting"))
+        button#rightside-config(type="button" title=_p("rightside.setting") aria-controls="rightside-config-hide" aria-expanded="false")
          i.anzhiyufont.anzhiyu-icon-gear
     else
       if is_post()
         if (readmode || translate.enable || (darkmode.enable && darkmode.button))
-          button#rightside-config(type="button" title=_p("rightside.setting"))
+          button#rightside-config(type="button" title=_p("rightside.setting") aria-controls="rightside-config-hide" aria-expanded="false")
             i.anzhiyufont.anzhiyu-icon-gear
       else if translate.enable || (darkmode.enable && darkmode.button)
-        button#rightside-config(type="button" title=_p("rightside.setting"))
+        button#rightside-config(type="button" title=_p("rightside.setting") aria-controls="rightside-config-hide" aria-expanded="false")
           i.anzhiyufont.anzhiyu-icon-gear
 
     if showArray

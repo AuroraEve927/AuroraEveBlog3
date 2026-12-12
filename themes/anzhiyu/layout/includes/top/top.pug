@@ -1,11 +1,12 @@
 include ../mixins/icons.pug
+include ../mixins/sky.pug
 - const home = theme.home_top
 - const entries = journal_posts(home.featured)
 if home.enable
   #home_top.ae-intro
     .ae-intro-left
       .ae-welcome
-        img.nolazyload(src='/images/home/ride.webp' width='2048' height='768' alt='' fetchpriority='high')
+        img.nolazyload(src='/images/home/ride.webp' srcset=cover_sizes('/images/home/ride.webp') sizes='(max-width: 760px) 92vw, (max-width: 1450px) 46vw, 660px' width='2041' height='770' alt='' fetchpriority='high')
         h1
           span= home.title
           span= home.subTitle
@@ -23,13 +24,15 @@ if home.enable
         .ae-slides(aria-live='polite')
           each item, i in entries
             a.ae-slide(href=url_for(item.post.path) hidden=i !== 0)
-              img.nolazyload(src='/images/home/' + item.photo + '.webp' alt='' width='1200' height='800' loading=i ? 'lazy' : 'eager' fetchpriority=i ? 'low' : 'high')
-              span.ae-location
-                +icon('map', 15)
-                = item.caption
+              img.nolazyload(src='/images/home/' + item.photo + '.webp' srcset=cover_sizes('/images/home/' + item.photo + '.webp') sizes='(max-width: 760px) 92vw, (max-width: 1450px) 44vw, 650px' alt='' width='1200' height='800' loading=i ? 'lazy' : 'eager' fetchpriority=i ? 'low' : 'high')
               .ae-feature-text
                 h2= item.post.title
-                time(datetime=date_xml(item.post.date))= date(item.post.date, 'YYYY.MM.DD')
+                .ae-slide-meta
+                  time(datetime=date_xml(item.post.date))= date(item.post.date, 'YYYY.MM.DD')
+                  span.ae-location
+                    +icon('map', 14)
+                    = item.caption
+        +skyButton()
         .ae-feature-label
           +icon('star', 14)
           | 推荐阅读

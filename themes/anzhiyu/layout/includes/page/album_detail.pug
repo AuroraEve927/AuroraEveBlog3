@@ -1,89 +1,37 @@
-#album_detail
-  each i in site.data.album
-    - let path_name = (is_current(i.path_name)) ? true : false
-    - type = i.type
-    - let album_detail_background = i.top_background
-    - let album_detail_top_link = i.top_link
-    - let album_detail_top_btn_text = i.top_btn_text
-    if (path_name && i.album_list)
-      .author-content.author-content-item.album.single(style=`${album_detail_background ? `background: url(${album_detail_background}) top / cover no-repeat;` : ""}`)
-        .card-content
-          .author-content-item-tips 相册集
-          span.author-content-item-title=i.class_name
-          .content-bottom
-            .tips=i.description
-          .banner-button-group
-            a.banner-button(onclick=`pjax.loadUrl("${url_for(album_detail_top_link ? album_detail_top_link : '/about')}")`, data-pjax-state)
-              i.anzhiyufont.anzhiyu-icon-arrow-circle-right(style='font-size: 1.5rem')
-              span.banner-button-text=album_detail_top_btn_text ? album_detail_top_btn_text : "关于我"
-      section.timeline.page-1
-        if type == 1
-          ul#waterfall.list
-            each item, index in i.album_list
-              li.album-item
-                .album-content
-                  p.datacont= item.content
-                    if item.image
-                      .album-container-img
-                        each iten, indey in item.image
-                          a.album-content-img(href=item.image[indey], target="_blank", data-fancybox="gallery", data-caption="")
-                            img(src=item.image[indey])
-                        .album-content-noimg
-                        .album-content-noimg
-                        .album-content-noimg
-                    if item.aplayer
-                      .album-music
-                        .aplayer.no-destroy(data-id=item.aplayer.id data-server=item.aplayer.server data-type="song"  data-order="list" data-preload="none" data-autoplay="false" data-mutex="true" data-theme='var(--anzhiyu-main)')
-                hr
-                .album-bottom
-                  .album-info
-                    .album-info-time
-                      - var datedata = new Date(item.date).toISOString()
-                      i.anzhiyufont.anzhiyu-icon-instagram
-                      time.datatime(datetime= item.date)= datedata
-                    if item.link 
-                      a.album-content-link(target="_blank", title="跳转到短文指引的链接", href=item.link, rel="external nofollow")
-                        i.anzhiyufont.anzhiyu-icon-link
-                        | 链接
-                    if item.address
-                      .album-info-address
-                        i.anzhiyufont.anzhiyu-icon-location-dot
-                        span=item.address
-                    if item.from 
-                      .album-info-from
-                          i.anzhiyufont.anzhiyu-icon-fw-fire
-                          span=item.from
-                  .album-reply(onclick="rm.rightMenuCommentText(" + `'${item.content}'` + ")")
-                    i.anzhiyufont.anzhiyu-icon-message
-        else if type == 2
-          .type-gallery
-            - const rowHeight = i.rowHeight != "undefined" ? i.rowHeight : 220
-            - const limit = i.limit != "undefined" ? i.limit : 10
-            - const lazyload = i.lazyload != "undefined" ? i.lazyload : true
-            - const lazyloadClass = lazyload == true ? "lazyload" : "";
-            - const btn = i.btnLazyload != "undefined" ? i.btnLazyload : false
-            - const btnLazyloadClass = btn == true ? " btn_album_detail_lazyload" : "";
-            - const imgType = i.url ? " url" : " data";
-            - let dataStr = []
-            - let durl = i.url ?? false
-            each item, index in i.album_list
-              each iten, indey in item.image
-                  - let obj = {}
-                  - obj.url = iten
-                  - obj.alt = item.content
-                  - obj.title = item.content
-                  - obj.address = item.address
-                  - dataStr.push(obj)
-            .gallery
-              .fj-gallery(data-rowHeight=rowHeight data-limit=limit class=`${lazyloadClass + btnLazyloadClass + imgType}`)
-                if durl 
-                  span.gallery-data=durl
-                else 
-                  span.gallery-data=JSON.stringify(dataStr)
-              if btn
-                button.gallery-load-more
-                  span=_p('load_more')
-                  i.anzhiyufont.anzhiyu-icon-arrow-down
-              else 
-                #album_detail_gallery_load_more
-
+- const book = photo_collection(page)
+#album_detail.ae-book-page
+  .ae-book-header
+    .ae-kicker PHOTOGRAPHY　/　AuroraEve
+    h1.page-title= page.title
+    p= [book.places, book.entries.length + ' 条记录'].filter(Boolean).join(' · ')
+    nav.ae-book-nav(aria-label="切换相册")
+      a.banner-button(href="/album/") ← 全部相册
+      each y in photo_years()
+        a(href=y.url aria-current=y.year === book.year ? 'page' : undefined)= y.year
+  if !book.entries.length
+    p.ae-missing 这个系列暂时没有作品，可以先浏览上方的年度相册。
+  .ae-photo-grid
+    each shot, i in book.entries
+      - const photo = picture_info(shot.src)
+      - const caption = shot.caption + ' · ' + shot.date
+      figure.album-item(id='photo-'+(i+1))
+        if shot.src.endsWith('/20240322第二次去太子湾1.jpg') && !photo.preview
+          .ae-absent-photo
+            strong 暂时找不到原图
+            a(href="/2024/03/30/我的第一篇博客/#太子湾赏花") 看同日的太子湾组图 →
+        else
+          a.ae-photo(href=shot.src target="_blank" rel="noopener" data-fancybox="yearbook" data-caption=caption data-thumb=photo.preview aria-label='放大查看 '+caption)
+            img.nolazyload(src=photo.preview || shot.src alt=shot.caption width=photo.w height=photo.h loading=i < 2 ? 'eager' : 'lazy' decoding="async" data-original=shot.src)
+        figcaption
+          div
+            strong= shot.caption
+            time.ae-date(datetime=shot.date)= shot.date.replace(/-/g,'.')
+            if shot.address
+              span= shot.address
+            if shot.from
+              span= shot.from
+            if shot.link
+              a(href=shot.link target="_blank" rel="noopener") 相关记录
+          button.album-reply(type="button" data-reply-text=shot.content aria-label='回复「'+shot.caption+'」' title="引用到评论")
+            i.anzhiyufont.anzhiyu-icon-message(aria-hidden='true')
+  a.ae-back-link(href="/album/") ← 返回全部相册

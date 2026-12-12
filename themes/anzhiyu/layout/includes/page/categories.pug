@@ -1,2 +1,5 @@
-#tag
-  .category-lists#tag-page-tags!= tags_page_list("categories")
+include ../mixins/topics.pug
+p.ae-topic-summary
+  = site.categories.length + ' 个分类，按文章数量排列。'
+  a(href='/tags/') 按标签查看 →
++topics('categories')

@@ -1,0 +1,42 @@
+- const nightPhotos = sky_photos(site.data.journal.sky)
+if nightPhotos.length
+  dialog#ae-sky(aria-label="点亮星空")
+    .ae-sky-window
+      .ae-sky-bar
+        strong 点亮星空
+        span.ae-sky-index
+        button(type="button" data-sky-action="close" aria-label="关闭星空" autofocus) ×
+      .ae-night
+        img.nolazyload.ae-sky-image(alt="")
+        .ae-starlight(aria-hidden="true")
+          svg.ae-bike(viewBox="0 0 540 320" fill="none" stroke-linecap="round" stroke-linejoin="round")
+            - const stars = [[184,100],[228,100],[207,100],[217,129],[260,211],[348,121],[335,88],[368,88],[382,210],[141,210],[284,232],[236,190]]
+            g.ae-wheels(stroke="#9edfff" stroke-width="2.6")
+              circle(cx=141 cy=210 r=74 pathLength=1)
+              circle(cx=382 cy=210 r=74 pathLength=1)
+            g.ae-frame(stroke="#fff0bc" stroke-width="3.4")
+              path(d="M141 210L217 129L348 121L260 211H141L217 129L207 100M217 129L260 211" pathLength=1)
+              path(d="M382 210L348 121L335 88H368Q386 89 377 105L367 111M184 100H228" pathLength=1)
+              path(d="M236 190L284 232H270M236 190H248" pathLength=1)
+              circle(cx=260 cy=211 r=18 pathLength=1)
+            g.ae-axles
+              each star, i in stars
+                circle(cx=star[0] cy=star[1] r=i%4===0?5:3.6 fill="#fffbe5" style='--i:'+i)
+              each center in [141,382]
+                each n in Array.from({length:16},(_,i) => i)
+                  circle(cx=center+74*Math.cos(n*Math.PI/8) cy=210+74*Math.sin(n*Math.PI/8) r=2.4 fill="#d8f5ff" style='--i:'+(n%8))
+            path.ae-shooting(d="M403 85L490 28" stroke="#ffffe1" stroke-width="2" pathLength="1")
+          span 星光作伴，骑一程。
+        button.ae-skip-sky(type='button' data-sky-action='skip') 跳过动画
+        div.ae-sky-unavailable(hidden) 这张照片暂时无法加载，试试下一张。
+      .ae-sky-info
+        div(aria-live="polite" aria-atomic="true")
+          strong.ae-sky-title
+          time
+        a.ae-sky-year(href="/album/")
+      .ae-sky-controls
+        button(type="button" data-sky-action="replay") 重温星光
+        button(type="button" data-sky-action="back") 上一张
+        button(type="button" data-sky-action="next") 再看一张
+      each item in nightPhotos
+        span(hidden data-sky-src=item.src data-sky-date=item.date data-sky-year=item.year data-sky-title=item.title data-sky-link=item.path)

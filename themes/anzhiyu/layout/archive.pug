@@ -2,7 +2,22 @@ extends includes/layout.pug
 
 block content
   include ./includes/mixins/article-sort.pug
-  #archive
-    .article-sort-title= `${_p('page.articles')} - ${getArchiveLength()}`
+  - const periods = archive_years()
+  - const selected = periods.find(p => Number(p.year) === Number(page.year))
+  - const month = page.month ? ' ' + Number(page.month) + ' 月' : ''
+  #archive.ae-catalog
+    .ae-kicker ARCHIVE
+    h1= selected ? selected.year + ' 年' + month : '文章归档'
+    .ae-page-count= getArchiveLength() + ' 篇文章' + (page.total > 1 ? ' · 第 ' + page.current + ' / ' + page.total + ' 页' : '')
+    nav.ae-periods(aria-label="按年份浏览")
+      a(href="/archives/" aria-current=!selected ? 'page' : undefined) 全部
+      each group in periods
+        a(href='/archives/'+group.year+'/' aria-current=selected===group&&!month ? 'page' : undefined class=selected===group?'is-year':'')
+          = group.year
+          small= group.count
+    if selected
+      nav.ae-periods.ae-months(aria-label="按月份浏览")
+        each entry in Array.from(selected.months).sort((a,b)=>Number(a[0])-Number(b[0]))
+          a(href='/archives/'+selected.year+'/'+entry[0]+'/' aria-current=Number(page.month)===Number(entry[0])?'page':undefined)= Number(entry[0]) + ' 月'
     +articleSort(page.posts, page.current)
     include includes/pagination.pug

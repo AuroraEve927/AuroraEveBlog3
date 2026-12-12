@@ -25,7 +25,7 @@ function textFrom(html) {
 }
 
 hexo.extend.helper.register('journal_summary', article => {
-  const description = journal.summaries[article.slug] || article.description
+  const description = hexo.extend.helper.get('reading_entry')(article).summary || journal.summaries[article.slug] || article.description
   if (description) return description
   let text = textFrom(article.content)
   if (text.startsWith(article.title)) text = text.slice(article.title.length).trim()
@@ -43,7 +43,7 @@ hexo.extend.generator.register('journal-search', ({ posts }) => ({
   data: JSON.stringify(posts.sort('date', -1).toArray()
     .filter(post => post.indexing !== false)
     .map(post => ({
-      title: post.title || post.slug,
+      title: post.slug === '智慧的学问_24版' ? '智慧的学问 · 2024 版' : post.title || post.slug,
       url: '/' + post.path,
       archived: hexo.extend.helper.get('classic_url')(post.path) !== '/classic/',
       tags: post.tags.map(tag => tag.name),

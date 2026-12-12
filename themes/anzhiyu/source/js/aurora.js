@@ -54,3 +54,49 @@
     if (section && Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) advance(section, dx < 0 ? 1 : -1)
   }, { passive: true })
 })()
+
+// The console is replaced along with the header on each PJAX navigation.
+;(() => {
+  function installConsole() {
+    const panel = document.getElementById('console')
+    if (!panel || panel.dataset.hooked) return
+    panel.dataset.hooked = 'true'
+    const label = document.querySelector('label[for="center-console"]')
+    const active = () => panel.classList.contains('show') || panel.classList.contains('reward-show')
+    const controller = new AbortController()
+    let opener
+    const changes = new MutationObserver(() => {
+      const open = active()
+      label?.setAttribute('aria-expanded', open)
+      if (open) {
+        opener = panel.classList.contains('reward-show') ? document.getElementById('TA-con') : label
+        panel.querySelector('.ae-console-close')?.focus({ preventScroll: true })
+      } else opener?.focus({ preventScroll: true })
+    })
+    changes.observe(panel, { attributes:true, attributeFilter:['class'] })
+    document.addEventListener('keydown', event => {
+      if (!active()) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        anzhiyu.hideConsole()
+      } else if (event.key === 'Tab') {
+        const links = Array.from(panel.querySelectorAll('button, a[href], [tabindex="0"]'))
+          .filter(el => el.offsetWidth && el.offsetHeight && getComputedStyle(el).visibility !== 'hidden')
+        const last = links[links.length - 1]
+        if (!panel.contains(event.target) || event.target === (event.shiftKey ? links[0] : last)) {
+          event.preventDefault()
+          ;(event.shiftKey ? last : links[0])?.focus()
+        }
+      } else if (['Enter',' '].includes(event.key) && event.target.matches('#console a[role=button]')) {
+        event.preventDefault()
+        event.target.click()
+      }
+    }, {signal:controller.signal})
+    document.addEventListener('pjax:send', () => {
+      controller.abort()
+      changes.disconnect()
+    }, {once:true})
+  }
+  document.addEventListener('DOMContentLoaded', installConsole)
+  document.addEventListener('pjax:complete', installConsole)
+})()

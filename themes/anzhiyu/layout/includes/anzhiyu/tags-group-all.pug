@@ -1,5 +1,5 @@
 if site.data.creativity
-  #skills-tags-group-all
+  #skills-tags-group-all(aria-hidden="true")
     .tags-group-wrapper
       each i in site.data.creativity
         - const evenNum = i.creativity_list.filter((x, index) => index % 2 === 0);
@@ -8,13 +8,13 @@ if site.data.creativity
           if ((index+1 <= evenNum.length) && (index+1 <= oddNum.length))
             .tags-group-icon-pair
               .tags-group-icon(style=`background: ${evenNum[index].color}`)
-                img.no-lightbox(title=evenNum[index].name, src=evenNum[index].icon, size="60px" alt=evenNum[index].name)
+                img.no-lightbox.nolazyload(title=evenNum[index].name, loading="lazy" width=60 height=60 src=picture_info(evenNum[index].icon).preview || evenNum[index].icon, size="60px" alt=evenNum[index].name)
               .tags-group-icon(style=`background: ${oddNum[index].color}`)
-                img.no-lightbox(title=oddNum[index].name, src=oddNum[index].icon, size="60px" alt=oddNum[index].name)
+                img.no-lightbox.nolazyload(title=oddNum[index].name, loading="lazy" width=60 height=60 src=picture_info(oddNum[index].icon).preview || oddNum[index].icon, size="60px" alt=oddNum[index].name)
         each item, index in i.creativity_list
           if ((index+1 <= evenNum.length) && (index+1 <= oddNum.length))
             .tags-group-icon-pair
               .tags-group-icon(style=`background: ${evenNum[index].color}`)
-                img.no-lightbox(title=evenNum[index].name, src=evenNum[index].icon, size="60px" alt=evenNum[index].name)
+                img.no-lightbox.nolazyload(title=evenNum[index].name, loading="lazy" width=60 height=60 src=picture_info(evenNum[index].icon).preview || evenNum[index].icon, size="60px" alt=evenNum[index].name)
               .tags-group-icon(style=`background: ${oddNum[index].color}`)
-                img.no-lightbox(title=oddNum[index].name, src=oddNum[index].icon, size="60px" alt=oddNum[index].name)
+                img.no-lightbox.nolazyload(title=oddNum[index].name, loading="lazy" width=60 height=60 src=picture_info(oddNum[index].icon).preview || oddNum[index].icon, size="60px" alt=oddNum[index].name)

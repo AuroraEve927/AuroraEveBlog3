@@ -146,14 +146,6 @@ var vegetablesAndFruits = [
   "火龙果",
 ];
 
-// 已随机的歌曲
-var selectRandomSong = [];
-// 音乐默认声音大小
-var musicVolume = 0.8;
-// 是否切换了周杰伦音乐列表
-var changeMusicListFlag = false;
-// 当前默认播放列表
-var defaultPlayMusicList = [];
 var themeColorMeta, pageHeaderEl, navMusicEl, consoleEl;
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -183,21 +175,88 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   // sidebar menus
+  const drawer = document.getElementById("sidebar-menus");
   const sidebarFn = {
-    open: () => {
-      anzhiyu.sidebarPaddingR();
-      anzhiyu.animateIn(document.getElementById("menu-mask"), "to_show 0.5s");
-      document.getElementById("sidebar-menus").classList.add("open");
+    open() {
+      if (mobileSidebarOpen) return;
+      closeToc(false);
       mobileSidebarOpen = true;
+      document.getElementById("toggle-menu").setAttribute("aria-expanded", "true");
+      document.getElementById("menu-mask").style.display = "block";
+      drawer.inert = false;
+      drawer.classList.add("open");
+      document.documentElement.classList.add("ae-menu-open");
+      document.getElementById("body-wrap").inert = true;
+      document.getElementById("rightside").inert = true;
+      requestAnimationFrame(() => {
+        if (mobileSidebarOpen && !drawer.contains(document.activeElement)) {
+          drawer.scrollTop = 0;
+          document.getElementById("close-menu").focus({ preventScroll: true });
+        }
+      });
     },
-    close: () => {
-      const $body = document.body;
-      $body.style.paddingRight = "";
-      anzhiyu.animateOut(document.getElementById("menu-mask"), "to_hide 0.5s");
-      document.getElementById("sidebar-menus").classList.remove("open");
+    close(restore = true) {
+      document.getElementById("menu-mask").style.display = "none";
+      if (!mobileSidebarOpen) return;
       mobileSidebarOpen = false;
-    },
+      document.documentElement.classList.remove("ae-menu-open");
+      document.getElementById("body-wrap").inert = false;
+      document.getElementById("rightside").inert = false;
+      drawer.classList.remove("open");
+      drawer.inert = true;
+      const toggle = document.getElementById("toggle-menu");
+      toggle?.setAttribute("aria-expanded", "false");
+      if (restore) toggle?.focus({ preventScroll: true });
+    }
   };
+
+  function closeToc(restore = true) {
+    const nav = document.getElementById("card-toc");
+    const button = document.getElementById("mobile-toc-button");
+    if (!nav?.classList.contains("open")) return;
+    nav.classList.remove("open");
+    button?.setAttribute("aria-expanded", "false");
+    if (restore) button?.focus({ preventScroll: true });
+  }
+
+  document.getElementById("close-menu").addEventListener("click", () => sidebarFn.close());
+  drawer.addEventListener("click", e => {
+    if (e.target.closest("a[href]:not([href^='javascript:'])")) sidebarFn.close(false);
+  });
+  document.addEventListener("click", e => {
+    if (e.target.closest(".ae-toc-close")) closeToc();
+    else if (!e.target.closest("#card-toc, #mobile-toc-button")) closeToc(false);
+    if (!e.target.closest("#rightside-config")) {
+      document.getElementById("rightside-config-hide").classList.remove("show");
+      document.getElementById("rightside-config")?.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("pjax:send", () => {
+    if (mobileSidebarOpen) sidebarFn.close(false);
+    closeToc(false);
+  });
+  document.addEventListener("keydown", e => {
+    const panel = mobileSidebarOpen ? drawer : document.querySelector("#card-toc.open");
+    if (e.key === "Escape" && document.getElementById("rightside-config-hide").classList.contains("show")) {
+      document.getElementById("rightside-config")?.click();
+      document.getElementById("rightside-config")?.focus();
+      return;
+    }
+    if (!panel) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      mobileSidebarOpen ? sidebarFn.close() : closeToc();
+    } else if (e.key === "Tab") {
+      const links = Array.from(panel.querySelectorAll("a[href], button:not([disabled])"))
+        .filter(el => el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+      if (!links.length) return;
+      const first = links[0], last = links[links.length - 1];
+      if (!panel.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    }
+  });
 
   /**
    * 首頁top_img底下的箭頭
@@ -221,130 +280,91 @@ document.addEventListener("DOMContentLoaded", function () {
    * 只适用于Hexo默认的代码渲染
    */
   const addHighlightTool = function () {
-    const highLight = GLOBAL_CONFIG.highlight;
-    if (!highLight) return;
-
-    const { highlightCopy, highlightLang, highlightHeightLimit, plugin } = highLight;
-    const isHighlightShrink = GLOBAL_CONFIG_SITE.isHighlightShrink;
-    const isShowTool = highlightCopy || highlightLang || isHighlightShrink !== undefined;
-    const $figureHighlight =
-      plugin === "highlight.js"
-        ? document.querySelectorAll("figure.highlight")
-        : document.querySelectorAll('pre[class*="language-"]');
-
-    if (!((isShowTool || highlightHeightLimit) && $figureHighlight.length)) return;
-
-    const isPrismjs = plugin === "prismjs";
-    const highlightShrinkClass = isHighlightShrink === true ? "closed" : "";
-    const highlightShrinkEle =
-      isHighlightShrink !== undefined
-        ? '<i class="anzhiyufont anzhiyu-icon-angle-down expand ${highlightShrinkClass}"></i>'
-        : "";
-    const highlightCopyEle = highlightCopy
-      ? '<div class="copy-notice"></div><i class="anzhiyufont anzhiyu-icon-paste copy-button"></i>'
-      : "";
-
-    const alertInfo = (ele, text) => {
-      if (GLOBAL_CONFIG.Snackbar !== undefined) {
-        anzhiyu.snackbarShow(text);
-      } else {
-        const prevEle = ele.previousElementSibling;
-        prevEle.textContent = text;
-        prevEle.style.opacity = 1;
-        setTimeout(() => {
-          prevEle.style.opacity = 0;
-        }, 800);
+    const options = GLOBAL_CONFIG.highlight;
+    if (!options) return;
+    const { highlightHeightLimit: limit, highlightCopy: canCopy, plugin } = options;
+    const prism = plugin === "prismjs";
+    const blocks = document.querySelectorAll(prism ? 'pre[class*="language-"]' : "figure.highlight");
+    blocks.forEach((node, index) => {
+      if (prism && !node.closest("figure")) anzhiyu.wrap(node, "figure", { class: "highlight" });
+      const card = prism ? node.parentElement : node;
+      const viewport = prism ? node : card.querySelector("table");
+      const code = prism ? node.querySelector("code") : card.querySelector(".code pre");
+      if (!code || !viewport || card.querySelector(".highlight-tools")) return;
+      const lang = (prism ? node.dataset.language : card.classList[1]) || "plain";
+      const label = ["plain", "plaintext"].includes(lang) ? "代码" : lang;
+      const tools = document.createElement("div");
+      const shrink = GLOBAL_CONFIG_SITE.isHighlightShrink;
+      const tall = limit && viewport.scrollHeight > limit;
+      tools.className = "highlight-tools";
+      viewport.tabIndex = 0;
+      viewport.id = "ae-code-" + (index + 1);
+      viewport.setAttribute("aria-label", label + "示例 " + (index + 1) + "，可滚动");
+      card.querySelector(".gutter")?.setAttribute("aria-hidden", "true");
+      const kind = document.createElement("span");
+      kind.className = "code-lang";
+      kind.textContent = label;
+      tools.appendChild(kind);
+      function button(text, cls, run) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = text;
+        btn.className = cls;
+        btn.setAttribute("aria-controls", viewport.id);
+        btn.addEventListener("click", run);
+        tools.appendChild(btn);
+        return btn;
       }
-    };
-
-    const copy = ctx => {
-      if (document.queryCommandSupported && document.queryCommandSupported("copy")) {
-        document.execCommand("copy");
-        alertInfo(ctx, GLOBAL_CONFIG.copy.success);
-      } else {
-        alertInfo(ctx, GLOBAL_CONFIG.copy.noSupport);
-      }
-    };
-
-    // click events
-    const highlightCopyFn = ele => {
-      const $buttonParent = ele.parentNode;
-      $buttonParent.classList.add("copy-true");
-      const selection = window.getSelection();
-      const range = document.createRange();
-      const preCodeSelector = isPrismjs ? "pre code" : "table .code pre";
-      range.selectNodeContents($buttonParent.querySelectorAll(`${preCodeSelector}`)[0]);
-      selection.removeAllRanges();
-      selection.addRange(range);
-      copy(ele.lastChild);
-      selection.removeAllRanges();
-      $buttonParent.classList.remove("copy-true");
-    };
-
-    const highlightShrinkFn = ele => {
-      ele.classList.toggle("closed");
-    };
-
-    const highlightToolsFn = function (e) {
-      const $target = e.target.classList;
-      if ($target.contains("expand")) highlightShrinkFn(this);
-      else if ($target.contains("copy-button")) highlightCopyFn(this);
-    };
-
-    const expandCode = function () {
-      this.classList.toggle("expand-done");
-    };
-
-    const createEle = (lang, item, service) => {
-      const fragment = document.createDocumentFragment();
-
-      if (isShowTool) {
-        const hlTools = document.createElement("div");
-        hlTools.className = `highlight-tools ${highlightShrinkClass}`;
-        hlTools.innerHTML = highlightShrinkEle + lang + highlightCopyEle;
-        anzhiyu.addEventListenerPjax(hlTools, "click", highlightToolsFn);
-        fragment.appendChild(hlTools);
-      }
-
-      if (highlightHeightLimit && item.offsetHeight > highlightHeightLimit + 30) {
-        const ele = document.createElement("div");
-        ele.className = "code-expand-btn";
-        ele.innerHTML = '<i class="anzhiyufont anzhiyu-icon-angle-double-down"></i>';
-        anzhiyu.addEventListenerPjax(ele, "click", expandCode);
-        fragment.appendChild(ele);
-      }
-
-      if (service === "hl") {
-        item.insertBefore(fragment, item.firstChild);
-      } else {
-        item.parentNode.insertBefore(fragment, item);
-      }
-    };
-
-    if (isPrismjs) {
-      $figureHighlight.forEach(item => {
-        if (highlightLang) {
-          const langName = item.getAttribute("data-language") || "Code";
-          const highlightLangEle = `<div class="code-lang">${langName}</div>`;
-          anzhiyu.wrap(item, "figure", { class: "highlight" });
-          createEle(highlightLangEle, item);
-        } else {
-          anzhiyu.wrap(item, "figure", { class: "highlight" });
-          createEle("", item);
-        }
+      const wrap = button("换行", "ae-wrap-code", () => {
+        wrap.setAttribute("aria-pressed", card.classList.toggle("ae-wrap"));
+        viewport.scrollLeft = 0;
       });
-    } else {
-      $figureHighlight.forEach(item => {
-        if (highlightLang) {
-          let langName = item.getAttribute("class").split(" ")[1];
-          if (langName === "plain" || langName === undefined) langName = "Code";
-          const highlightLangEle = `<div class="code-lang">${langName}</div>`;
-          createEle(highlightLangEle, item, "hl");
-        } else {
-          createEle("", item, "hl");
-        }
-      });
-    }
+      const narrow = matchMedia("(max-width: 640px)").matches;
+      card.classList.toggle("ae-wrap", narrow);
+      wrap.setAttribute("aria-pressed", String(narrow));
+      wrap.title = "切换自动换行与横向滚动";
+
+      if (canCopy) {
+        const copy = button("复制", "copy-button", async () => {
+          // Highlight.js uses separate .line spans and <br>. textContent of
+          // the whole table would merge lines and include the gutter.
+          const lines = Array.from(code.querySelectorAll(":scope > .line"));
+          const text = lines.length ? lines.map(line => line.textContent).join("\n") : code.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            copy.textContent = "已复制";
+          } catch {
+            const selection = window.getSelection();
+            selection.selectAllChildren(code);
+            copy.textContent = "请手动复制";
+          }
+          setTimeout(() => { copy.textContent = "复制"; }, 1800);
+        });
+        copy.setAttribute("aria-live", "polite");
+      }
+
+      if (shrink !== undefined) {
+        const toggle = button("收起", "ae-collapse-code", () => {
+          const hidden = tools.classList.toggle("closed");
+          toggle.textContent = hidden ? "展开" : "收起";
+          toggle.setAttribute("aria-expanded", !hidden);
+        });
+        toggle.setAttribute("aria-expanded", "true");
+        if (shrink === true) toggle.click();
+      }
+      card.prepend(tools);
+      if (tall) {
+        viewport.style.maxHeight = limit + "px";
+        const more = button("显示全部", "ae-more-code", () => {
+          const collapsed = !viewport.style.maxHeight;
+          viewport.style.maxHeight = collapsed ? limit + "px" : "";
+          more.setAttribute("aria-expanded", !collapsed);
+          more.textContent = collapsed ? "显示全部" : "收起长代码";
+        });
+        more.setAttribute("aria-expanded", "false");
+        card.appendChild(more);
+      }
+    });
   };
 
   /**
@@ -367,7 +387,7 @@ document.addEventListener("DOMContentLoaded", function () {
    * Lightbox
    */
   const runLightbox = () => {
-    anzhiyu.loadLightbox(document.querySelectorAll("#article-container img:not(.no-lightbox)"));
+    anzhiyu.loadLightbox(document.querySelectorAll("#article-container img:not(.no-lightbox), [data-fancybox] img"));
   };
 
   /**
@@ -529,26 +549,15 @@ document.addEventListener("DOMContentLoaded", function () {
       const winHeight = document.documentElement.clientHeight;
       const contentMath =
         docHeight > winHeight ? docHeight - winHeight : document.documentElement.scrollHeight - winHeight;
-      const scrollPercent = currentTop / contentMath;
+      const scrollPercent = currentTop / Math.max(1, contentMath);
       const scrollPercentRounded = Math.round(scrollPercent * 100);
       const percentage = scrollPercentRounded > 100 ? 100 : scrollPercentRounded <= 0 ? 1 : scrollPercentRounded;
       $percentBtn.textContent = percentage;
 
-      function isInViewPortOfOneNoDis(el) {
-        if (!el) return;
-        const elDisplay = window.getComputedStyle(el).getPropertyValue("display");
-        if (elDisplay == "none") {
-          return;
-        }
-        const viewPortHeight =
-          window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
-        const offsetTop = el.offsetTop;
-        const scrollTop = document.documentElement.scrollTop;
-        const top = offsetTop - scrollTop;
-        return top <= viewPortHeight;
-      }
-
-      if (isInViewPortOfOneNoDis(pageBottomDomFlag || percentage > 90) && currentTop > 20) {
+      const atBottom = pageBottomDomFlag
+        ? pageBottomDomFlag.getBoundingClientRect().top <= winHeight
+        : percentage > 90;
+      if (atBottom && currentTop > 20) {
         $navTotop.classList.add("long");
         $percentBtn.textContent = "返回顶部";
       } else {
@@ -622,25 +631,11 @@ document.addEventListener("DOMContentLoaded", function () {
           anzhiyu.initThemeColor();
           $header.classList.add("nav-fixed");
         });
-        if (window.getComputedStyle($rightside).getPropertyValue("opacity") === "0") {
-          $rightside.style.cssText = "opacity: 0.8; transform: translateX(-58px)";
-        }
       } else {
-        if (currentTop <= 5) {
-          requestAnimationFrame(() => {
-            $header.classList.remove("nav-fixed");
-            $header.classList.remove("nav-visible");
-            // 修改顶栏颜色
-            anzhiyu.initThemeColor();
-          });
-        }
-        $rightside.style.cssText = "opacity: ''; transform: ''";
+        $header.classList.remove("nav-fixed");
+        $header.classList.remove("nav-visible");
       }
-
-      if (document.body.scrollHeight <= innerHeight) {
-        $rightside.style.cssText = "opacity: 0.8; transform: translateX(-58px)";
-      }
-
+      $rightside.classList.toggle("ae-tools-on", currentTop > 26 || document.body.scrollHeight <= innerHeight);
       percentageScrollFn(currentTop);
     }, 96);
 
@@ -673,101 +668,62 @@ document.addEventListener("DOMContentLoaded", function () {
    * toc,anchor
    */
   const scrollFnToDo = function () {
-    const isToc = GLOBAL_CONFIG_SITE.isToc;
-    const isAnchor = GLOBAL_CONFIG.isAnchor;
-    const $article = document.getElementById("article-container");
-
-    if (!($article && (isToc || isAnchor))) return;
-
-    let $tocLink, $cardToc, autoScrollToc, isExpand;
-    if (isToc) {
-      const $cardTocLayout = document.getElementById("card-toc");
-      $cardToc = $cardTocLayout.querySelector(".toc-content");
-      $tocLink = $cardToc.querySelectorAll(".toc-link");
-      isExpand = $cardToc.classList.contains("is-expand");
-
-      // toc元素點擊
-      const tocItemClickFn = e => {
-        const target = e.target.closest(".toc-link");
-        if (!target) return;
-
-        e.preventDefault();
-        anzhiyu.scrollToDest(
-          anzhiyu.getEleTop(document.getElementById(decodeURI(target.getAttribute("href")).replace("#", ""))) - 60,
-          300
-        );
-        if (window.innerWidth < 900) {
-          $cardTocLayout.classList.remove("open");
-        }
-      };
-
-      anzhiyu.addEventListenerPjax($cardToc, "click", tocItemClickFn);
-
-      autoScrollToc = item => {
-        const activePosition = item.getBoundingClientRect().top;
-        const sidebarScrollTop = $cardToc.scrollTop;
-        if (activePosition > document.documentElement.clientHeight - 100) {
-          $cardToc.scrollTop = sidebarScrollTop + 150;
-        }
-        if (activePosition < 100) {
-          $cardToc.scrollTop = sidebarScrollTop - 150;
-        }
-      };
+    const container = document.getElementById("article-container");
+    const nav = document.querySelector("#card-toc .toc-content");
+    if (!container || (!nav && !GLOBAL_CONFIG.isAnchor)) return;
+    const entries = new Map();
+    for (const a of nav?.querySelectorAll(".toc-link") || []) {
+      const key = decodeURIComponent(a.hash.slice(1));
+      if (key) entries.set(key, a);
+    }
+    const sections = Array.from(container.querySelectorAll("h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]"))
+      .filter(el => el.id !== "CrawlerTitle" && (!nav || entries.has(el.id)));
+    if (!sections.length) return;
+    const headerHeight = () => document.getElementById("nav")?.offsetHeight || 60;
+    let active, requested;
+    function follow() {
+      if (!container.isConnected) return;
+      const limit = headerHeight() + 16;
+      // At the bottom of short pages several headings share the maximum
+      // document scroll position. Keep the one that was explicitly selected.
+      if (requested && Math.abs(scrollY - requested.top) > 1) requested = null;
+      const heading = requested?.heading || sections.findLast(el => el.getClientRects().length && el.getBoundingClientRect().top <= limit);
+      if (active === heading) return;
+      active = heading;
+      if (GLOBAL_CONFIG.isAnchor && heading) anzhiyu.updateAnchor("#" + encodeURIComponent(heading.id));
+      if (!nav) return;
+      nav.querySelectorAll(".active").forEach(el => el.classList.remove("active"));
+      nav.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      const link = entries.get(heading?.id);
+      if (!link) return;
+      link.classList.add("active");
+      link.setAttribute("aria-current", "location");
+      for (let el = link.parentElement; el && el !== nav; el = el.parentElement) {
+        if (el.matches("li")) el.classList.add("active");
+      }
+      const rect = nav.getBoundingClientRect(), item = link.getBoundingClientRect();
+      if (item.top < rect.top || item.bottom > rect.bottom) nav.scrollTop += item.top - rect.top - rect.height / 3;
     }
 
-    // find head position & add active class
-    const list = $article.querySelectorAll("h1,h2,h3,h4,h5,h6");
-    const filteredHeadings = Array.from(list).filter(heading => heading.id !== "CrawlerTitle");
-    let detectItem = "";
-    const findHeadPosition = function (top) {
-      if (top === 0) {
-        return false;
-      }
-
-      let currentId = "";
-      let currentIndex = "";
-
-      filteredHeadings.forEach(function (ele, index) {
-        if (top > anzhiyu.getEleTop(ele) - 80) {
-          const id = ele.id;
-          currentId = id ? "#" + encodeURI(id) : "";
-          currentIndex = index;
-        }
-      });
-      if (detectItem === currentIndex) return;
-      if (isAnchor) anzhiyu.updateAnchor(currentId);
-      detectItem = currentIndex;
-      if (isToc) {
-        $cardToc.querySelectorAll(".active").forEach(i => {
-          i.classList.remove("active");
-        });
-
-        if (currentId === "") {
-          return;
-        }
-        const currentActive = $tocLink[currentIndex];
-        currentActive.classList.add("active");
-
-        setTimeout(() => {
-          autoScrollToc(currentActive);
-        }, 0);
-
-        if (isExpand) return;
-        let parent = currentActive.parentNode;
-
-        for (; !parent.matches(".toc"); parent = parent.parentNode) {
-          if (parent.matches("li")) parent.classList.add("active");
-        }
-      }
-    };
-
-    // main of scroll
-    const tocScrollFn = anzhiyu.throttle(() => {
-      const currentTop = window.scrollY || document.documentElement.scrollTop;
-      findHeadPosition(currentTop);
-    }, 100);
-
-    anzhiyu.addEventListenerPjax(window, "scroll", tocScrollFn, { passive: true });
+    if (nav) anzhiyu.addEventListenerPjax(nav, "click", e => {
+      const link = e.target.closest("a.toc-link");
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!heading) return;
+      e.preventDefault();
+      closeToc(false);
+      const y = window.scrollY + heading.getBoundingClientRect().top - headerHeight();
+      // Jump directly past lazy photos. Animated scrolling through galleries can load
+      // dozens of intermediate images on the way to the intended section.
+      window.scrollTo({ top: y, behavior: "instant" });
+      requested = { heading, top: window.scrollY };
+      if (link.hash !== location.hash) history.pushState(history.state, "", link.hash);
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      follow();
+    });
+    anzhiyu.addEventListenerPjax(window, "scroll", anzhiyu.throttle(follow, 70), { passive: true });
+    follow();
   };
 
   const handleThemeChange = mode => {
@@ -782,7 +738,7 @@ document.addEventListener("DOMContentLoaded", function () {
       themeChangeFn(mode);
     });
 
-    rm && rm.hideRightMenu();
+    window.rm?.hideRightMenu?.();
 
     const menuDarkmodeText = $rightMenu.querySelector(".menu-darkmode-text");
     if (mode === "light") {
@@ -857,7 +813,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 300);
       }
 
-      hideLayout.classList.toggle("show");
+      const expanded = hideLayout.classList.toggle("show");
+      document.getElementById("rightside-config").setAttribute("aria-expanded", String(expanded));
     },
     "go-up": () => {
       // Back to top
@@ -870,20 +827,18 @@ document.addEventListener("DOMContentLoaded", function () {
       saveToLocal.set("aside-status", saveStatus, 2);
       $htmlDom.toggle("hide-aside");
     },
-    "mobile-toc-button": item => {
-      // Show mobile toc
-      const tocEle = document.getElementById("card-toc");
-      tocEle.style.transformOrigin = `right ${item.getBoundingClientRect().top + 17}px`;
-      tocEle.style.transition = "transform 0.3s ease-in-out";
-      tocEle.classList.toggle("open");
-      tocEle.addEventListener(
-        "transitionend",
-        () => {
-          tocEle.style.transition = "";
-          tocEle.style.transformOrigin = "";
-        },
-        { once: true }
-      );
+    "mobile-toc-button": () => {
+      const nav = document.getElementById("card-toc");
+      if (!nav) return;
+      if (nav.classList.contains("open")) return closeToc();
+      nav.classList.add("open");
+      document.getElementById("mobile-toc-button").setAttribute("aria-expanded", "true");
+      const target = nav.querySelector("a[aria-current]") || nav.querySelector(".toc-link");
+      if (target) {
+        target.focus({ preventScroll: true });
+        const scroll = nav.querySelector(".toc-content");
+        scroll.scrollTop += target.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 12;
+      }
     },
     "chat-btn": () => {
       // Show chat
@@ -995,7 +950,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     $table.forEach(item => {
       if (!item.closest(".highlight")) {
-        anzhiyu.wrap(item, "div", { class: "table-wrap" });
+        if (!item.closest(".table-wrap")) anzhiyu.wrap(item, "div", { class: "table-wrap", tabindex: "0", role: "region", "aria-label": item.caption?.textContent || "表格，可横向滚动" });
       }
     });
   };
@@ -1101,7 +1056,10 @@ document.addEventListener("DOMContentLoaded", function () {
     if (diffDay >= data.limitDay) {
       const ele = document.createElement("div");
       ele.className = "post-outdate-notice";
-      ele.textContent = data.messagePrev + " " + diffDay + " " + data.messageNext;
+      const kind = document.getElementById("post")?.dataset.format;
+      ele.textContent = ["study", "resources", "code", "travel"].includes(kind)
+        ? data.messagePrev + " " + diffDay + " " + data.messageNext
+        : "上次编辑于 " + diffDay + " 天前 · " + GLOBAL_CONFIG_SITE.postUpdate.split(" ")[0];
       const $targetEle = document.getElementById("article-container");
       if (data.position === "top") {
         $targetEle.insertBefore(ele, $targetEle.firstChild);
@@ -1113,7 +1071,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const lazyloadImg = () => {
     window.lazyLoadInstance = new LazyLoad({
-      elements_selector: "img",
+      elements_selector: "img[data-lazy-src]",
       threshold: 0,
       data_src: "lazy-src",
     });
@@ -1430,20 +1388,18 @@ document.addEventListener("DOMContentLoaded", function () {
     return brightness >= 0.5 ? "light" : "dark";
   };
 
-  //监听跳转页面输入框是否按下回车
   const listenToPageInputPress = function () {
-    var input = document.getElementById("toPageText");
-    if (input) {
-      input.addEventListener("keydown", event => {
-        if (event.keyCode === 13) {
-          // 如果按下的是回车键，则执行特定的函数
-          anzhiyu.toPage();
-          var link = document.getElementById("toPageButton");
-          var href = link.href;
-          pjax.loadUrl(href);
-        }
-      });
-    }
+    const form = document.querySelector("form.toPageGroup");
+    document.querySelector("#pagination .page-number.current")?.setAttribute("aria-current", "page");
+    if (!form) return;
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const number = form.querySelector("input").valueAsNumber;
+      if (!Number.isInteger(number) || number < 1 || number > Number(form.dataset.pages)) return;
+      const url = (number === 1 ? "/" : "/page/" + number + "/") + "#content-inner";
+      if (window.pjax) window.pjax.loadUrl(url);
+      else window.location.assign(url);
+    });
   };
 
   // 监听nav是否被其他音频暂停⏸️
@@ -1458,7 +1414,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let msgPause = '<i class="anzhiyufont anzhiyu-icon-pause"></i><span>暂停音乐</span>';
         navMusicEl.querySelector("#nav-music meting-js").aplayer.on("pause", function () {
           navMusicEl.classList.remove("playing");
-          document.getElementById("menu-music-toggle").innerHTML = msgPlay;
+          if (document.getElementById("menu-music-toggle")) document.getElementById("menu-music-toggle").innerHTML = msgPlay;
           document.getElementById("nav-music-hoverTips").innerHTML = "音乐已暂停";
           document.querySelector("#consoleMusic").classList.remove("on");
           anzhiyu_musicPlaying = false;
@@ -1466,7 +1422,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         navMusicEl.querySelector("#nav-music meting-js").aplayer.on("play", function () {
           navMusicEl.classList.add("playing");
-          document.getElementById("menu-music-toggle").innerHTML = msgPause;
+          if (document.getElementById("menu-music-toggle")) document.getElementById("menu-music-toggle").innerHTML = msgPause;
           document.querySelector("#consoleMusic").classList.add("on");
           anzhiyu_musicPlaying = true;
           // navMusicEl.classList.add("stretch");
@@ -1592,7 +1548,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (isEscapeKeyPressed) {
         anzhiyu.hideLoading();
         anzhiyu.hideConsole();
-        rm && rm.hideRightMenu();
+        window.rm?.hideRightMenu?.();
       }
       const shortcutKeyDelay = GLOBAL_CONFIG.shortcutKey.delay ? GLOBAL_CONFIG.shortcutKey.delay : 100;
       const shortcutKeyShiftDelay = GLOBAL_CONFIG.shortcutKey.shiftDelay ? GLOBAL_CONFIG.shortcutKey.shiftDelay : 200;
@@ -1693,6 +1649,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const unRefreshFn = function () {
     window.addEventListener("resize", () => {
       adjustMenu(false);
+      if (window.innerWidth > 900) closeToc(false);
       mobileSidebarOpen && anzhiyu.isHidden(document.getElementById("toggle-menu")) && sidebarFn.close();
     });
 
@@ -1785,7 +1742,6 @@ document.addEventListener("DOMContentLoaded", function () {
     anzhiyu.initIndexEssay();
     anzhiyu.changeTimeInEssay();
     anzhiyu.removeBodyPaceClass();
-    anzhiyu.qrcodeCreate();
     anzhiyu.changeTimeInAlbumDetail();
     anzhiyu.reflashEssayWaterFall();
     anzhiyu.sayhi();
@@ -1797,7 +1753,7 @@ document.addEventListener("DOMContentLoaded", function () {
     anzhiyu.categoriesBarActive();
     anzhiyu.topCategoriesBarScroll();
     anzhiyu.switchRightClickMenuHotReview();
-    anzhiyu.getCustomPlayList();
+    window.mountMusicRoom?.();
     anzhiyu.addEventListenerConsoleMusicList(false);
     anzhiyu.initPaginationObserver();
 

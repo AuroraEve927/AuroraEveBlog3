@@ -5,8 +5,8 @@
 - else if (is_current('/404.html', [strict])) pageTitle = _p('error404')
 - else pageTitle = page.title || config.title || ''
 
-- var isSubtitle = config.subtitle ? ' - ' + config.subtitle : ''
-- var tabTitle = is_home() || !pageTitle ? config.title + isSubtitle : pageTitle + ' | ' + config.title
+- const meta = reading_meta(page, pageTitle, urlNoIndex())
+- const tabTitle = meta.tab
 
 - var pageKeywords
 - if (page.keywords) pageKeywords = Array.isArray(page.keywords) ? (page.keywords).join(',') :  ([]).join(',') || page.keywords
@@ -40,7 +40,8 @@ meta(name="apple-mobile-web-app-status-bar-style", content=themeColor)
 include ./head/Open_Graph.pug
 
 !=favicon_tag(theme.favicon || config.favicon)
-link(rel="canonical" href=urlNoIndex())
+link(rel="canonical" href=meta.canonical)
+meta(name="robots" content=meta.robots)
 
 //- 預解析
 !=partial('includes/head/preconnect', {}, {cache: true})
@@ -64,7 +65,12 @@ link(rel='stylesheet' href='/css/version.css')
 link(rel='stylesheet' href='/css/aurora.css')
 link(rel='stylesheet' href='/css/search.css')
 link(rel='stylesheet' href='/css/photo-journal.css')
+link(rel='stylesheet' href='/css/sky.css')
 link(rel='stylesheet' href='/css/reading-position.css')
+link(rel='stylesheet' href='/css/reader.css')
+link(rel='stylesheet' href='/css/collections.css')
+if theme.sharejs.enable
+  link(rel='stylesheet' href=url_for(theme.asset.sharejs_css) media='print' onload="this.media='all'")
 if (theme.icons && theme.icons.fontawesome)
   link(rel='stylesheet', href=url_for(theme.asset.fontawesome) media="print" onload="this.media='all'")
 

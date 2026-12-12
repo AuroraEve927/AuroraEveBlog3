@@ -97,12 +97,32 @@ function classicHtml(path, html, widgets) {
 }
 
 function classicFile([path, data], widgets) {
+  // Redact a local notebook path in the served archive and search feed only.
+  if (path.endsWith('.html') || path === 'search.xml') {
+    data = data.replace(/<img\b[^>]*typora-user-images[^>]*image-20250728220307029[^>]*>/gi,
+      '<span role="note">此处原截图仅保存在本机，暂时无法显示。</span>')
+  }
   if (path.endsWith('.html')) data = classicHtml(path, data, widgets)
+  // The snapshot is immutable. Limit these build-time compatibility fixes
+  // to broken URLs and actions in the existing Blog3 markup.
+  if (path === 'link/index.html' || path === 'fcircle/index.html') {
+    data = data.replaceAll("this.src='undefined'", "this.src='/img/friend_404.gif'")
+      .replaceAll('url(null)', 'none')
+      .replace(/src="https:\/\/npm\.elemecdn\.com\/anzhiyu-theme-static@1\.1\.1\/friends\/[^"]+"/g,
+        'src="/classic/js/anzhiyu/random_friends_post.js"')
+  }
+  if (path === 'js/anzhiyu/random_friends_post.js') {
+    data = readFileSync(join(hexo.base_dir, 'tools/classic-friends.js'), 'utf8')
+  }
   if (path === 'js/search/local-search.js') data = readFileSync(join(hexo.base_dir, 'tools/classic-search.js'))
   if (path === 'search.xml') data = data.replace(/(<url>|<link href=")\//g, '$1/classic/')
   if (path === 'anzhiyu/random.js') data = data.replace("loadUrl('/'+", "loadUrl('/classic/'+")
   if (path === 'js/main.js') {
-    data = data.replace('const listenNavMusicPause = function () {', 'const listenNavMusicPause = function () { let attempts = 0;')
+    data = data
+      .replace('isInViewPortOfOneNoDis(pageBottomDomFlag || percentage > 90)', '(pageBottomDomFlag ? isInViewPortOfOneNoDis(pageBottomDomFlag) : percentage > 90)')
+      .replace('currentActive.classList.add("active");', 'if (!currentActive) return; currentActive.classList.add("active");')
+      .replace('!parent.matches(".toc");', 'parent && parent.matches && !parent.matches(".toc");')
+      .replace('const listenNavMusicPause = function () {', 'const listenNavMusicPause = function () { let attempts = 0;')
       .replace('if (navMusicEl && navMusicEl.querySelector', 'if (++attempts > 80) clearInterval(timer); if (navMusicEl && navMusicEl.querySelector')
       .replace('}, 16);', '}, 250);')
   }
@@ -119,5 +139,15 @@ function classicFile([path, data], widgets) {
 
 hexo.extend.generator.register('blog3', () => {
   const widgets = commentScripts()
-  return Object.entries(snapshot).map(file => classicFile(file, widgets))
+  const files = Object.entries(snapshot).map(file => classicFile(file, widgets))
+  // Static archive routes bypass the normal HTML rendering filters.
+  for (const name of ['classic/js/main.js', 'classic/js/anzhiyu/random_friends_post.js']) {
+    const script = files.find(item => item.path === name)
+    if (!script) continue
+    const digest = createHash('sha256').update(script.data).digest('hex').slice(0, 12)
+    for (const file of files) {
+      if (file.path.endsWith('.html')) file.data = file.data.replace('src="/' + name + '"', 'src="/' + name + '?v=' + digest + '"')
+    }
+  }
+  return files
 })

@@ -2,7 +2,7 @@ include ../mixins/icons.pug
 nav#nav(aria-label="主导航")
   #nav-group
     span#blog_name
-      a#site-name(href=url_for('/') accesskey='h')
+      a#site-name(href=url_for('/') accesskey='h' aria-label=config.title + '，回到首页')
         img.nolazyload(src='/images/home/melon.svg' width='38' height='38' alt='')
         span= config.author
         span.brand-suffix 的小屋
@@ -46,8 +46,8 @@ nav#nav(aria-label="主导航")
           +icon('moon', 21)
           +icon('sun', 21)
       if theme.centerConsole.enable
-        input#center-console(type='checkbox')
-        label.widget(for='center-console' title='中控台' onclick='anzhiyu.switchConsole();' role='button' tabindex='0' aria-label='中控台')
+        input#center-console(type='checkbox' aria-hidden='true' tabindex='-1')
+        label.widget(for='center-console' title='中控台' onclick='anzhiyu.switchConsole();' role='button' tabindex='0' aria-label='中控台' aria-haspopup='dialog' aria-controls='console' aria-expanded='false')
           i.left
           i.widget.center
           i.right
@@ -59,5 +59,5 @@ nav#nav(aria-label="主导航")
         a.totopbtn(href='javascript:anzhiyu.scrollToDest(0,500)' title='返回顶部')
           i.anzhiyufont.anzhiyu-icon-arrow-up
           span#percent 0
-      button#toggle-menu.ae-action(type='button' aria-label='展开菜单')
+      button#toggle-menu.ae-action(type='button' aria-label='展开菜单' aria-controls='sidebar-menus' aria-haspopup='dialog' aria-expanded='false')
         +icon('menu', 21)

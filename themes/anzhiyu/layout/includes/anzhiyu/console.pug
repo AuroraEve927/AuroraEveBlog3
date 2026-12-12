@@ -1,4 +1,5 @@
-#console
+#console(role="dialog" aria-modal="true" aria-label="中控台")
+  button.ae-console-close(type='button' aria-label='关闭面板' onclick='anzhiyu.hideConsole()') ×
   .console-card-group-reward
     ul.reward-all.console-card
       each item in theme.reward.QR_code
@@ -30,18 +31,18 @@
         a.darkmode_switchbutton(title='显示模式切换', href='javascript:void(0);')
           i.anzhiyufont.anzhiyu-icon-moon
     .console-btn-item#consoleHideAside(onclick='anzhiyu.hideAsideBtn()', title='边栏显示控制')
-      a.asideSwitch
+      a.asideSwitch(role="button" tabindex="0" aria-label="边栏显示控制")
         i.anzhiyufont.anzhiyu-icon-arrows-left-right
     if theme.comment_barrage_config.enable
       .console-btn-item.on#consoleCommentBarrage(onclick='anzhiyu.switchCommentBarrage()', title='热评开关')
-        a.commentBarrage
+        a.commentBarrage(role="button" tabindex="0" aria-label="热评开关")
           i.anzhiyufont.anzhiyu-icon-message
     if theme.nav_music.enable
       .console-btn-item#consoleMusic(onclick='anzhiyu.musicToggle()', title='音乐开关')
-        a.music-switch
+        a.music-switch(role="button" tabindex="0" aria-label="音乐开关")
           i.anzhiyufont.anzhiyu-icon-music
     if theme.shortcutKey.enable
       .console-btn-item#consoleKeyboard(onclick='anzhiyu.keyboardToggle()', title='快捷键开关')
-        a.keyboard-switch
+        a.keyboard-switch(role="button" tabindex="0" aria-label="快捷键开关")
           i.anzhiyufont.anzhiyu-icon-keyboard
   .console-mask(onclick='anzhiyu.hideConsole()', href='javascript:void(0);')

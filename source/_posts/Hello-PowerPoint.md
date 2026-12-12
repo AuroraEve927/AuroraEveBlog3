@@ -18,8 +18,8 @@ PPT的存在是为了“帮助观众”。
 
 要增加一个审美提升网站列表栏目
 
-www.zcool.com.cn（站酷网）
-www.huaban.com（花瓣网）
+[www.zcool.com.cn](https://www.zcool.com.cn/)（站酷网）
+[www.huaban.com](https://www.huaban.com/)（花瓣网）
 
 
 
@@ -204,13 +204,13 @@ www.huaban.com（花瓣网）
 来了来了，临时课代表~~~~~
 第一课：提升审美的网站推荐
 www.behance.net
-www.zcool.com.cn（站酷网）
-www.huaban.com（花瓣网）
+[www.zcool.com.cn](https://www.zcool.com.cn/)（站酷网）
+[www.huaban.com](https://www.huaban.com/)（花瓣网）
 第二课：字体下载网站
-http://fonts.mobanwang.com/（模板王）
+[fonts.mobanwang.com](http://fonts.mobanwang.com/)（模板王）
 font.chinaz.com（站长素材）
 第三课：图标下载网站
-http://iconfont.cn(阿里巴巴矢量图标库，特点是又好又全又免费)
+[iconfont.cn](https://www.iconfont.cn/)（阿里巴巴矢量图标库，特点是又好又全又免费）
 第四课：高清无版权高质量图库
 https://pixabay.com/
 https://www.pexels.com/(只支持英文搜索)
@@ -222,7 +222,7 @@ zoommy(收费，有app，pc端，mac端)
 花瓣网、站酷网、配色网、KULER
 第六课：H5制作网址maka.im
 第八课：ppt模板下载
-http://www.yanj.cn(演界网)
+[www.yanj.cn](http://www.yanj.cn/)（演界网）
 第九课：ppt插件
 islide
 pa口袋动画插件

@@ -2,10 +2,10 @@
 #post-info
   #post-firstinfo
     .meta-firstline
-      if (page.copyright_author && page.copyright_author !== config.author)
-        a.post-meta-original 转载
+      if (page.copyright_author && page.copyright_author !== config.author) || page.title.startsWith("转载")
+        span.post-meta-original 转载
       else 
-        a.post-meta-original 原创
+        span.post-meta-original 原创
       if (theme.post_meta.post.categories && page.categories && page.categories.data.length > 0)
         span.post-meta-categories
           if (theme.post_meta.post.date_type)
@@ -19,7 +19,7 @@
       if (theme.post_meta.page.tags)
         span.article-meta.tags
           each item, index in page.tags.data
-            a(href=url_for(item.path) tabindex="-1" itemprop="url").article-meta__tags 
+            a(href=url_for(item.path) itemprop="url").article-meta__tags
               span 
                 i.anzhiyufont.anzhiyu-icon-hashtag
                 =item.name
@@ -43,7 +43,7 @@
             span.post-meta-separator
             i.anzhiyufont.anzhiyu-icon-history.post-meta-icon
             span.post-meta-label= _p('post.updated')
-            time.post-meta-date-updated(itemprop="dateCreated datePublished" datetime=date_xml(page.updated) title=_p('post.updated') + ' ' + full_date(page.updated))=date(page.updated, config.date_format)
+            time.post-meta-date-updated(itemprop="dateModified" datetime=date_xml(page.updated) title=_p('post.updated') + ' ' + full_date(page.updated))=date(page.updated, config.date_format)
           else
             - let data_type_update = theme.post_meta.post.date_type === 'updated'
             - let date_type = data_type_update ? 'updated' : 'date'
@@ -79,7 +79,7 @@
             block
 
       - const commentUse = comments.use
-      if page.comments !== false && commentUse && !comments.lazyload
+      if page.comments !== false && commentUse && (!comments.lazyload || comments.use[0] === "Twikoo")
         if commentUse[0] === 'Valine' && theme.valine.visitor
           +pvBlock(url_for(page.path),'leancloud_visitors',page.title)
             span.leancloud-visitors-count(title="访问量")
@@ -108,7 +108,7 @@
           i.anzhiyufont.anzhiyu-icon-location-dot
           =location
 
-      if comments.count && !comments.lazyload && page.comments !== false && comments.use
+      if comments.count && (!comments.lazyload || comments.use[0] === "Twikoo") && page.comments !== false && comments.use
         - var whichCount = comments.use[0]
 
         mixin countBlock
@@ -132,8 +132,8 @@
                   i.anzhiyufont.anzhiyu-icon-spinner.anzhiyu-spin
           when 'Twikoo'
             +countBlock
-              a(href=url_for(page.path) + '#post-comment' tabindex="-1")
-                span#twikoo-count —
+              a(href="#post-comment" aria-label="前往评论区")
+                span#twikoo-count 查看
           when 'Artalk'
             +countBlock
               a(href=url_for(page.path) + '#post-comment')

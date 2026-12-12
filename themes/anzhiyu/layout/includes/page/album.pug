@@ -1,22 +1,37 @@
+include ../mixins/sky.pug
+- const books = photo_years()
 #album
-  - let album_background = page.top_background
-  .author-content.author-content-item.album.single(style=`${album_background ? `background: url(${album_background}) top / cover no-repeat;` : ""}`)
-    .card-content
-      .author-content-item-tips 相册集
-      span.author-content-item-title 这里是我的相册集哦😯
-      .content-bottom
-        .tips 每一张照片都是一次美好的记忆。
-      .banner-button-group
-        a.banner-button(onclick='pjax.loadUrl("/about/")')
-          i.anzhiyufont.anzhiyu-icon-arrow-circle-right(style='font-size: 1.5rem')
-          span.banner-button-text 关于本人
-  .card-album
-    each i in site.data.album
-      .card(onclick=`pjax.loadUrl("${i.path_name}")`)
-        img.card_cover(src=i.cover)
-        .card__content
-          p.card__category=i.class_name
-          h3.card__heading=i.description
-    .album-content-nocover
-    .album-content-nocover
-    .album-content-nocover
+  .ae-album-cover
+    img.nolazyload(src='/images/home/milky-way.webp' srcset=cover_sizes('/images/home/milky-way.webp') sizes='(max-width: 650px) 92vw, 1240px' alt='' width=1280 height=853 fetchpriority="high")
+    .ae-album-caption
+      span.ae-kicker PHOTOGRAPHY　/　AuroraEve
+      h1.page-title 摄影相册
+      p 每一张照片都是一次美好的记忆。
+      .ae-hero-actions
+        +skyButton()
+        a(href="/about/") 关于摄影者 ↗
+  .ae-section-heading
+    h2 年度作品
+    span= books.length + ' 年 · ' + books.reduce((count, y) => count + y.entries.length, 0) + ' 条记录'
+  .ae-books
+    each book, index in books
+      - const photo = picture_info(book.cover)
+      a.card.ae-book(href=book.url aria-label=book.year + ' 年度相册，' + book.entries.length + ' 条记录')
+        picture
+          source(media="(max-width: 650px)" srcset=photo.preview || book.cover)
+          img.nolazyload(src=photo.preview || book.cover srcset=photo.large ? photo.preview+' 640w, '+photo.large+' 1200w' : undefined sizes='(max-width: 650px) 92vw, (max-width: 1400px) 45vw, 620px' width=photo.w height=photo.h loading=index===0 ? 'eager' : 'lazy' decoding="async" alt="")
+        .ae-book-label
+          h3= book.year
+          span= book.places
+        span.ae-book-total= book.entries.length + ' 张'
+  .ae-section-heading
+    h2 主题选集
+  .ae-themes
+    a(href="/dailyPhoto/")
+      img.nolazyload(src="/images/cards/xianghu.webp" alt="" width=90 height=70 loading="lazy")
+      span 日常生活
+      span(aria-hidden="true") ↗
+    a(href="/wordScenery/")
+      img.nolazyload(src="/images/cards/park.webp" alt="" width=90 height=70 loading="lazy")
+      span 世界各地风景
+      span(aria-hidden="true") ↗

@@ -8,7 +8,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
   head
     include ./head.pug
   body(data-type="anzhiyu")
-    a.ae-skip(href='#content-inner') 跳到正文
+    a.ae-skip(href=page.type === '404' ? '#error-wrap' : '#content-inner') 跳到正文
     #web_bg
     #an_music_bg
     if theme.preloader.enable
@@ -19,7 +19,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
       #body-wrap(class=pageType)
         include ./header/index.pug
         main#blog-container(class=is_home() ? 'ae-home' : '')
-          if (is_home())
+          if (is_home() && page.current === 1)
             include ./bbTimeList.pug
           if is_current("/")
             include ./top/top.pug
@@ -41,7 +41,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
                       i.anzhiyufont.anzhiyu-icon-arrow-circle-right(style='font-size: 1.5rem')
                       span.banner-button-text=btn_text ? btn_text : "关于我"
 
-          #content-inner.layout(class=hideAside)
+          #content-inner.layout(class=hideAside tabindex="-1")
             if body
               div!= body
             else
@@ -49,6 +49,8 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
               if theme.aside.enable && page.aside !== false
                 include widget/index.pug
 
+        if is_current('/') || page.type === 'album'
+          include ./sky.pug
         - var footerBg = theme.footer_bg
         if (footerBg)
           if (footerBg === true)

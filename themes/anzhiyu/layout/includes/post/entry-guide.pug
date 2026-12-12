@@ -1,0 +1,34 @@
+- const entry = reading_entry(page)
+- const slug = page.slug
+- const sections = entry_headings(page.content)
+- const isCartoon = entry.style === 'feature'
+- const library = slug === '智慧的学问' || slug === '智慧的学问_24版'
+- const routes = {'个人网站-博客搭建教程':[['环境部署','新建博客'],['换电脑迁移','换电脑迁移'],['运营维护常用命令','日常维护']], '搭建个人博客':[['环境配置','配置环境'],['服务器选择','选择服务器'],['Github项目文件托管','托管代码']], '摄影知识汇总':[['相机安装','相机安装'],['拍摄参数','拍摄参数'],['星轨','星轨'],['银河','银河']], '银河拱桥拍摄指南':[['江浙沪附近','地点'],['随身物品','随身物品'],['参数设置','拍摄参数'],['后期教程','后期']], '春江花月夜':[['春江花月夜','原文'],['赏析','赏析'],['译文','译文']]}
+- const shortcuts = (routes[slug] || []).filter(pair => sections.some(item => item.id===pair[0]))
+if shortcuts.length
+  nav.ae-reading-paths(aria-label="快速阅读")
+    each pair in shortcuts
+      a(href='#'+pair[0])= pair[1]
+if library
+  nav.ae-reading-paths(aria-label="资源版本")
+    a(href="/2024/04/08/智慧的学问/" aria-current=slug==='智慧的学问' ? 'page' : undefined) 学科索引版
+    a(href="/2024/04/08/智慧的学问_24版/" aria-current=slug==='智慧的学问_24版' ? 'page' : undefined) 2024 版
+if isCartoon || library || (sections.length >= 8 && !shortcuts.length)
+  - const targets = isCartoon ? sections.filter(item => item.text.includes('、')) : sections
+  - const subject = isCartoon ? '部动画' : '个章节'
+  - const caption = isCartoon ? '按片名查找' : library ? '按学科查找' : '查找章节'
+  section.ae-reading-index(aria-label=caption)
+    .ae-query
+      label(for='ae-section-query')= caption
+      input#ae-section-query.ae-section-search(type='search' placeholder=isCartoon ? '试试「图图」' : library ? '试试「数学」' : '输入关键词' autocomplete='off' aria-controls='ae-section-list')
+      output(aria-live='polite')= targets.length + ' ' + subject
+    details(open=library || undefined)
+      summary= isCartoon ? '浏览全部片名' : library ? '资源目录' : '浏览目录'
+      nav#ae-section-list(aria-label=caption)
+        each item in targets
+          a(href='#'+item.id)= item.text
+      p.ae-no-hits(hidden) 没有找到，试试更短的关键词。
+if entry.style === 'draft' && !page.content.trim()
+  .ae-empty-entry
+    p 这篇记录只有标题和日期，暂时没有正文。
+    a(href='/archives/'+date(page.date,'YYYY/MM')+'/') 看看同月的文章 →

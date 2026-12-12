@@ -3,6 +3,10 @@ extends includes/layout.pug
 block content
   include ./includes/mixins/icons.pug
   #recent-posts.recent-posts
+    if page.current > 1
+      .ae-page-heading
+        h1 全部文章
+        span= '第 ' + page.current + ' / ' + page.total + ' 页'
     nav.ae-categories(aria-label='文章分类')
       .ae-category-list
         a(href='/' aria-current='page') 全部文章
@@ -31,7 +35,7 @@ block content
       - const latest = site.posts.sort('date', -1).first()
       each article, i in page.posts.data
         - const link = url_for(article.link || article.path)
-        - const title = article.title || article.slug
+        - const title = article.slug === '智慧的学问_24版' ? '智慧的学问 · 2024 版' : article.title || article.slug
         article.ae-post
           a.ae-cover(href=link tabindex='-1' aria-hidden='true')
             img.nolazyload(src=url_for(article.cover || '/images/home/lake.webp') width='840' height='420' loading=i > 1 ? 'lazy' : 'eager' decoding='async' alt='')

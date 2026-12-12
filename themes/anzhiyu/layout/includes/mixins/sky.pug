@@ -1,0 +1,6 @@
+mixin skyButton()
+  if site.data.journal.sky && sky_photos(site.data.journal.sky).length
+    button.ae-light-sky(type="button" aria-controls="ae-sky" aria-haspopup="dialog")
+      svg(width="20" height="20" viewBox="0 0 24 24" aria-hidden="true")
+        path(d="M10 2Q10 12 1 13Q10 13 10 23Q11 13 20 13Q11 12 10 2M19 0Q19 5 14 5Q19 5 19 10Q19 5 24 5Q19 5 19 0" fill="currentColor")
+      | 点亮星空

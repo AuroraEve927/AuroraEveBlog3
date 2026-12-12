@@ -1,13 +1,14 @@
 extends includes/layout.pug
 
 block content
-  #post
+  #post(data-format=reading_entry(page).style || 'article' data-article=page.slug)
     if top_img === false || page.bilibili_bg
       include includes/header/post-info.pug
     if theme.post_head_ai_description
       include includes/anzhiyu/ai-info.pug
     - let url = page.copyright_url || page.permalink
-    article#article-container.post-content(itemscope itemtype=url_for(url))
+    include includes/post/entry-guide.pug
+    article#article-container.post-content(itemscope itemtype='https://schema.org/BlogPosting')
       header
         if (theme.post_meta.post.categories && page.categories && page.categories.data.length > 0)
           each item, index in page.categories.data
@@ -15,13 +16,13 @@ block content
         if (theme.post_meta.page.tags)
           each item, index in page.tags.data
             a(href=url_for(item.path) tabindex="-1" itemprop="url")=item.name
-        h1#CrawlerTitle(itemprop="name headline")= page.title || _p('no_title')
+        span#CrawlerTitle(itemprop="name headline")= page.title || _p('no_title')
         - let author = page.copyright_author || config.author
         span(itemprop="author" itemscope itemtype="http://schema.org/Person")=author
         if (theme.post_meta.post.date_type)
           if (theme.post_meta.post.date_type === 'both')
             time(itemprop="dateCreated datePublished" datetime=date_xml(page.date) title=_p('post.created') + ' ' + full_date(page.date))=date(page.date, config.date_format)
-            time(itemprop="dateCreated datePublished" datetime=date_xml(page.updated) title=_p('post.updated') + ' ' + full_date(page.updated))=date(page.updated, config.date_format)
+            time(itemprop="dateModified" datetime=date_xml(page.updated) title=_p('post.updated') + ' ' + full_date(page.updated))=date(page.updated, config.date_format)
           else
             - let data_type_update = theme.post_meta.post.date_type === 'updated'
             - let date_type = data_type_update ? 'updated' : 'date'

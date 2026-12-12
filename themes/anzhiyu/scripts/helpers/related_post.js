@@ -53,7 +53,7 @@ hexo.extend.helper.register("related_posts", function (currentPost, allPosts) {
       const cover = relatedPosts[i].cover === false ? relatedPosts[i].randomcover : relatedPosts[i].cover;
       const title = this.escape_html(relatedPosts[i].title);
       result += `<div><a href="${this.url_for(relatedPosts[i].path)}" title="${title}">`;
-      result += `<img class="cover" src="${this.url_for(cover)}" alt="cover">`;
+      result += `<img class="cover nolazyload" src="${this.url_for(this.card_cover(cover))}" loading="lazy" decoding="async" width="300" height="175" alt="">`;
       if (dateType === "created") {
         result += `<div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> ${this.date(
           relatedPosts[i].created,

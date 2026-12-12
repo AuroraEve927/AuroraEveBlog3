@@ -1,32 +1,32 @@
-#equipment
-  if site.data.equipment
-    each i in site.data.equipment
-      .author-content.author-content-item.fcirclePage.single(style = `background: url(${i.top_background}) left 37% / cover no-repeat !important;`)
-        .card-content
-          .author-content-item-tips=i.class_name
-          span.author-content-item-title=i.description
-          .content-bottom
-            .tips=i.tip
-      each item in i.good_things
-        .goodthings-item
-          h2.goodthings-title= item.title
-          .goodthings-item-description= item.description
-          .equipment-item
-            .equipment-item-content
-              each iten, indey in item.equipment_list
-                .equipment-item-content-item
-                  .equipment-item-content-item-cover
-                    img.equipment-item-content-item-image(data-lazy-src=url_for(iten.image) onerror=`this.onerror=null;this.src='` + url_for(theme.error_img.flink) + `'` alt=iten.name)
-                  .equipment-item-content-item-info
-                    .equipment-item-content-item-name(onclick=`rm.rightmenuCopyText("${iten.name}");anzhiyu.snackbarShow("${_p('Snackbar.copy_equipment_name') + " 【" + iten.name + "】"}");` title=iten.name)= iten.name
-                    .equipment-item-content-item-specification= iten.specification
-                    .equipment-item-content-item-description= iten.description
-                    .equipment-item-content-item-toolbar
-                      if iten.link.includes('https://') || iten.link.includes('http://')
-                        a.equipment-item-content-item-link(href= iten.link, target='_blank') 详情
-                        .bber-reply(onclick="rm.rightMenuCommentText(" + `'${iten.name + " " + iten.specification + " " + iten.description}'` + ")")
-                          i.anzhiyufont.anzhiyu-icon-message
-                      else  
-                        a.equipment-item-content-item-link(href= iten.link, target='_blank') 查看文章
-                        .bber-reply(onclick="rm.rightMenuCommentText(" + `'${iten.name + " " + iten.specification + " " + iten.description}'` + ")")
-                          i.anzhiyufont.anzhiyu-icon-message
+#equipment.ae-gear
+  each row in site.data.equipment || []
+    .ae-page-banner
+      img.nolazyload(src=picture_info(row.top_background).unavailable ? '/images/home/ride.webp' : row.top_background width=1300 height=420 alt="")
+      div
+        span.ae-kicker= row.class_name
+        h1= row.description
+        p= row.tip
+    nav.ae-links(aria-label="装备类别")
+      each group, i in row.good_things
+        a(href='#gear-'+i)= group.title + ' · ' + group.equipment_list.length
+    each group, i in row.good_things
+      .ae-section-heading(id='gear-'+i)
+        h2= group.title
+        span= group.description
+      .ae-gear-grid
+        each entry, index in group.equipment_list
+          - const pic = picture_info(entry.image)
+          article.ae-gear-entry
+            if pic.unavailable
+              .ae-gear-marker(aria-hidden="true")
+                i.anzhiyufont(class=i===0?'anzhiyu-icon-cube':'anzhiyu-icon-location-dot')
+                span= group.title + ' / ' + String(index+1).padStart(2,'0')
+            else
+              img.nolazyload(src=pic.preview || entry.image loading="lazy" alt=entry.name width=pic.w height=pic.h)
+            h3= entry.name
+            span.ae-spec= entry.specification
+            p= entry.description
+            .ae-gear-actions
+              a(href=entry.link target="_blank" rel="noopener noreferrer" aria-label=entry.name+' 详情') 详情 ↗
+              button(type="button" data-copy-value=entry.name) 复制名称
+              button.bber-reply(type="button" data-reply-text=[entry.name,entry.specification,entry.description].join(' ') aria-label='回复「'+entry.name+'」') 回复

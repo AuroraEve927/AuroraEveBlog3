@@ -2,7 +2,7 @@ if site.data.about
   - let aboutData = site.data.about
   each item in aboutData
     - let subtitle = item.subtitle || config.subtitle
-    - let avatarImg = item.avatarImg || theme.avatar.img
+    - let avatarImg = item.avatarImg === '/img/avatar.jpg' ? '/images/home/avatar.webp' : item.avatarImg || theme.avatar.img
     - let aboutName = item.name || theme.author
     - let aboutDescription = item.description || config.description
     - let helloAbout = item.helloAbout
@@ -18,13 +18,18 @@ if site.data.about
             each item in avatarSkills.left
               span.author-tag=item
         .author-img
-          img.no-lightbox(src=url_for(avatarImg) onerror=`this.onerror=null;this.src='` + url_for(theme.error_img.flink) + `'` alt="avatar")
+          img.no-lightbox.nolazyload(src=url_for(avatarImg) width=120 height=120 alt=aboutName)
         if avatarSkills
           .author-tag-right
             each item in avatarSkills.right
               span.author-tag=item
-      p.p.center.logo.large 关于我
+      h1.p.center.logo.large 关于我
       p.p.center.small=subtitle
+      nav.ae-links.ae-profile-links(aria-label="关于页索引")
+        a(href="/oldabout/") 我的故事
+        a(href="/oldabout/#更新记录") 更新日志
+        a(href="/album/") 摄影相册
+        a(href="#about-reward") 赞赏名单
       .author-content
         .author-content-item.myInfoAndSayHello
           .title1 你好，很高兴认识你👋
@@ -54,7 +59,7 @@ if site.data.about
           .shape.shape-2(style='translate:none;rotate:none;scale:none;transform:translate(721px,180px)')
           .shape.shape-3(style='translate:none;rotate:none;scale:none;transform:translate(721px,180px)')
         .content
-          h1=helloAbout
+          span.ae-greeting=helloAbout
       
       .author-content
         .author-content-item.skills
@@ -69,7 +74,7 @@ if site.data.about
                     each item, index in i.creativity_list
                       .skill-info
                         .skill-icon(style=`background: ${item.color}`)
-                          img.no-lightbox(title=item.name, src=item.icon, alt=item.name)
+                          img.no-lightbox.nolazyload(title=item.name src=picture_info(item.icon).preview || item.icon alt="" loading="lazy" width=36 height=36)
                         .skill-name
                           span=item.name 
                   .etc ...
@@ -86,7 +91,7 @@ if site.data.about
               else
                 .careers-none
             if careers.img
-              img.author-content-img.no-lightbox(alt=careers.tips, src=url_for(careers.img) onerror=`this.onerror=null;this.src='` + url_for(theme.error_img.flink) + `'`)
+              img.author-content-img.no-lightbox.nolazyload(alt="" loading="lazy" width=840 height=460 src=picture_info(careers.img).unavailable ? "/images/home/campus.webp" : careers.img)
       
       .author-content
         if theme.LA.enable
@@ -102,13 +107,13 @@ if site.data.about
               .banner-button-group
                 - let link = item.statistic.link
                 - let text = item.statistic.text
-                a.banner-button(onclick=`pjax.loadUrl("${link}")`)
+                a.banner-button(href=link aria-label=text)
                   i.anzhiyufont.anzhiyu-icon-arrow-circle-right
                   |  
                   span.banner-button-text=text
         .author-content-item-group.column.mapAndInfo
-          - let mapBackground = item.map.background
-          - let mapBackgroundDark = item.map.backgroundDark
+          - let mapBackground = picture_info(item.map.background).unavailable ? '/images/home/xianghu.webp' : item.map.background
+          - let mapBackgroundDark = picture_info(item.map.backgroundDark).unavailable ? '/images/home/sunset.webp' : item.map.backgroundDark
           style.
             .author-content-item.map {
               background-image: url(#{mapBackground});
@@ -148,9 +153,14 @@ if site.data.about
             |  了解更多关于 
             a(target='_blank', rel='noopener external nofollow', href= name_url)= author_name
           .image
-            img.no-lightbox(src=url_for(personality_img), alt='人格')
+            img.no-lightbox.nolazyload(src=picture_info(personality_img).preview || personality_img alt=author_name width=200 height=200 loading='lazy')
         .author-content-item.myphoto
-          img.author-content-img.no-lightbox(alt='自拍', src=url_for(photo_url))
+          if picture_info(photo_url).unavailable
+            .ae-photo-note
+              span 这张照片暂时无法显示
+              a(href="/album/") 去相册看看 ↗
+          else
+            img.author-content-img.no-lightbox(alt='自拍', src=url_for(photo_url))
       
       .author-content
         .author-content-item.maxim
@@ -173,7 +183,7 @@ if site.data.about
 
       .author-content
         - let {game_tips, game_title, game_uid, game_bg} = item.game
-        .author-content-item.game-yuanshen(style=`background: url(${game_bg}) top / cover no-repeat;`)
+        .author-content-item.game-yuanshen(style=`background: url(${picture_info(game_bg).preview || game_bg}) top / cover no-repeat;`)
           .card-content
             .author-content-item-tips=game_tips
             span.author-content-item-title=game_title
@@ -189,27 +199,27 @@ if site.data.about
             .comic-box
               if comic_list
                 each i in comic_list
-                  a.comic-item(href=i.href, target="_blank", title=i.name)
+                  a.comic-item(href=i.href || '/movies/' target=i.href ? '_blank' : undefined title=i.href ? i.name : i.name+' · 去我的观影清单' rel='noopener')
                     .comic-item-cover
-                      img(src=i.cover, alt=i.name)
+                      img.nolazyload(src=picture_info(i.cover).preview || i.cover alt=i.name loading="lazy" width=150 height=220)
       
       .author-content
         - let {music_tips, music_title, music_link, music_bg} = item.music
         - let {like_tips, like_title, like_bottom, like_bg} = item.like
-        .author-content-item.like-technology(style=`background: url(${like_bg}) top / cover no-repeat;`)
+        .author-content-item.like-technology(style=`background: url(${picture_info(like_bg).unavailable ? "/images/home/lake.webp" : like_bg}) top / cover no-repeat;`)
           .card-content
             .author-content-item-tips=like_tips
             span.author-content-item-title=like_title
             .content-bottom
               .tips=like_bottom
-        .author-content-item.like-music(style=`background: url(${music_bg}) top / cover no-repeat;`)
+        .author-content-item.like-music(style=`background: url(${picture_info(music_bg).preview || music_bg}) top / cover no-repeat;`)
           .card-content
             .author-content-item-tips=music_tips
             span.author-content-item-title=music_title
             .content-bottom
               .tips=`跟 ${aboutName} 一起欣赏更多音乐`
             .banner-button-group
-              a.banner-button(onclick=`pjax.loadUrl("${music_link}")`)
+              a.banner-button(aria-label="更多音乐推荐" href=music_link === "/music" ? "/music/" : music_link)
                 i.anzhiyufont.anzhiyu-icon-arrow-circle-right
                 |  
                 span.banner-button-text 更多推荐
@@ -228,7 +238,7 @@ if site.data.about
             span.author-content-item-title 赞赏名单
             .author-content-item-description 感谢因为有你们，让我更加有创作的动力。
               .reward-list-all
-                - let reward_list_amount = item.reward_list.sort((a,b)=>b.amount -  a.amount)
+                - let reward_list_amount = item.reward_list.slice().sort((a,b)=>b.amount -  a.amount)
                 each item, index in reward_list_amount
                   .reward-list-item
                     .reward-list-item-name=item.name
@@ -243,7 +253,7 @@ if site.data.about
                 time.datatime.reward-list-updateDate-time(datatime=sortedByDate[0].datatime)=new Date(sortedByDate[0].datatime).toISOString().slice(0, -14)
             .about-reward
               #con
-              #TA-con(onclick="anzhiyu.rewardShowConsole()")
+              button#TA-con(type="button" onclick="anzhiyu.rewardShowConsole()")
                 #text-con
                   #linght
                   #TA 为TA充电
@@ -290,6 +300,7 @@ if site.data.about
     - const ck = theme.LA.ck
     script(defer).
       function initAboutPage() {
+        if (!document.getElementById("about-page")) return;
         if (document.getElementById('statistic') && '#{ck}') fetch("https://v6-widget.51.la/v6/#{ck}/quote.js")
           .then(res => res.text())
           .then(data => {
@@ -391,6 +402,7 @@ if site.data.about
             if (statistic) statistic.textContent = "访问统计暂时不可用。"
           });
 
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         var pursuitInterval = null;
         pursuitInterval = setInterval(function () {
           const show = document.querySelector("span[data-show]");
@@ -429,7 +441,7 @@ if site.data.about
           });
         });
       }
-      if (typeof gsap === "object") {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof gsap === "object") {
         initAboutPage()
       } else {
         getScript("!{url_for(theme.asset.gsap_js)}").then(initAboutPage, initAboutPage);

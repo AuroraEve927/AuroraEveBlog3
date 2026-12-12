@@ -52,3 +52,12 @@ frames:
   - { date: '2023-10-22', title: '骑行到湘湖', photo: xianghu }
   - { date: '2023-05-01', title: '无锡，蠡湖', photo: wuxi }
   - { date: '2022-12-13', title: '回家的航班', photo: flight }
+
+# Use exact yearbook entries for the night-sky viewer. Dates and links come from album.yml.
+sky:
+  - { original: '求是大讲堂星轨1', title: '求是大讲堂的星轨' }
+  - { original: '英仙座流星雨2', title: '英仙座流星雨' }
+  - { original: '第一次拍银河', title: '第一次拍银河' }
+  - { original: '星轨倒影2', title: '星轨倒影' }
+  - { original: '20250501南大门星轨1', title: '南大门的星轨' }
+  - { original: '20250428梅干岭银河拱桥4', title: '梅干岭，银河拱桥' }

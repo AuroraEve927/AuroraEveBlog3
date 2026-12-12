@@ -8,9 +8,14 @@ block content
       include includes/pagination.pug
   else
     include ./includes/mixins/article-sort.pug
-    #tag
-      #tag-page-tags
-        !=tags_page_list("tags")
-      .article-sort-title= page.tag
+    #tag.ae-catalog
+      .ae-kicker TAGS
+      h1= '# ' + page.tag
+      .ae-page-count= page.posts.length + ' 篇文章'
+      nav.ae-topic-nav(aria-label="切换标签")
+        a.ae-all-topics(href="/tags/") 全部标签
+        #tag-page-tags.ae-topic-scroll
+          each topic in topic_list('tags')
+            a(href=topic.url id=topic.url aria-current=topic.name===page.tag ? 'page' : undefined)= topic.name
       +articleSort(page.posts, page.current)
       include includes/pagination.pug

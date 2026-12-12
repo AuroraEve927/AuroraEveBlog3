@@ -8,16 +8,19 @@ block content
       include includes/pagination.pug
   else
     include ./includes/mixins/article-sort.pug
-    #category
-      #catalog-bar
-        i.anzhiyufont.anzhiyu-icon-shapes
-        #catalog-list
-          .catalog-list-item
-            a(href="/") 首页
-          !=catalog_list("categories")
-        .category-bar-next#category-bar-next(onclick="anzhiyu.scrollCategoryBarToRight()")
-          i.anzhiyufont.anzhiyu-icon-angle-double-right
-        a.catalog-more(href="/categories/")!= '更多'
-      .article-sort-title= _p('page.category') + ' - ' + page.category
+    #category.ae-catalog
+      - const categories = topic_list('categories')
+      - const active = categories.find(c => decodeURI('/'+page.path).replace(/index\.html$/,'')===decodeURI(c.url))
+      .ae-kicker CATEGORIES
+      h1= active ? active.label : page.category
+      .ae-page-count= (active ? active.count : page.posts.length) + ' 篇文章'
+      nav.ae-topic-nav(aria-label="切换分类")
+        a.ae-all-topics(href="/categories/") 全部分类
+        #catalog-list.ae-topic-scroll
+          each topic in categories
+            .catalog-list-item(id=topic.url)
+              a(href=topic.url aria-current=active===topic?'page':undefined)= topic.label
+        button.category-bar-next#category-bar-next(type="button" aria-label="浏览下一组分类" aria-controls="catalog-list" onclick="anzhiyu.scrollCategoryBarToRight()")
+          i.anzhiyufont.anzhiyu-icon-angle-double-right(aria-hidden="true")
       +articleSort(page.posts, page.current)
       include includes/pagination.pug

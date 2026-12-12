@@ -1,8 +1,20 @@
-#anMusic-page
-  #anMusicBtnGetSong(title="随机周董单曲，打开异世界的大梦")
-    i(class="anzhiyufont anzhiyu-icon-shuffle")
-  #anMusicRefreshBtn(title="立即刷新最新歌单")
-    i(class="anzhiyufont anzhiyu-icon-arrows-rotate")
-  #anMusicSwitching(title="切换歌单")
-    i(class="anzhiyufont anzhiyu-icon-repeat")
+#anMusic-page.ae-music-room
+  .ae-player-cover
+    img.nolazyload(src="/images/cards/record-sleeve.webp" srcset="/images/cards/record-sleeve-320.webp 320w, /images/cards/record-sleeve.webp 480w" sizes="(max-width: 640px) 27vw, (max-width: 900px) 152px, 235px" alt="" width="480" height="854")
+    .ae-player-titles
+      span.ae-kicker PLAYLIST
+      h1 音乐馆
+      p#music-status(role="status") 正在读取歌单…
+      a#music-source(target="_blank" rel="noopener noreferrer" hidden) 在原站打开 ↗
+  .ae-player-actions
+    button#anMusicBtnGetSong(type="button" title="随机周董单曲，打开异世界的大梦")
+      i.anzhiyufont.anzhiyu-icon-shuffle(aria-hidden="true")
+      | 随机单曲
+    button#anMusicSwitching(type="button" title="切换歌单")
+      i.anzhiyufont.anzhiyu-icon-repeat(aria-hidden="true")
+      | 切换歌单
+    button#anMusicRefreshBtn(type="button" title="重新获取最新歌单")
+      i.anzhiyufont.anzhiyu-icon-arrows-rotate(aria-hidden="true")
+      | 重新加载
   #anMusic-page-meting
+  p.ae-player-hint 歌单与播放源可能受网络影响。播放时可用空格暂停，左右方向键切歌，上下方向键调整音量。

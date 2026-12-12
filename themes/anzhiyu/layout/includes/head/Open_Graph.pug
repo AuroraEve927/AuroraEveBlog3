@@ -1,12 +1,12 @@
 if theme.Open_Graph_meta
   - let contentType = is_post() ? 'article' : 'website'
-  - let metaImage = (page.cover || theme.avatar.img) ? full_url_for(page.cover || theme.avatar.img) : ''
+  - let metaImage = meta.picture
 
   meta(property="og:type", content=contentType)
-  meta(property="og:title", content=pageTitle)
-  meta(property="og:url", content=theme.post_copyright.decode ? decodeURI(url) : url)
+  meta(property="og:title", content=meta.title)
+  meta(property="og:url", content=meta.canonical)
   meta(property="og:site_name", content=config.title)
-  meta(property="og:description", content=page_description())
+  meta(property="og:description", content=meta.description)
   meta(property="og:locale", content=config.language)
   meta(property="og:image", content=metaImage)
   meta(property="article:author" content=config.author)
@@ -14,5 +14,5 @@ if theme.Open_Graph_meta
   meta(name="twitter:card", content="summary")
   meta(name="twitter:image", content=metaImage)
 
-meta(name="description" content=page_description())
+meta(name="description" content=meta.description)
 

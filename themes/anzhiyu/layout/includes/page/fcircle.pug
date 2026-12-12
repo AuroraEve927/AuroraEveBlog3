@@ -1,25 +1,23 @@
-if theme.friends_vue.enable
-  .fcircle_page
-    .author-content.author-content-item.fcirclePage.single(style = `background: url(${theme.friends_vue.top_background}) left 28% / cover no-repeat !important;`)
-      .card-content
-        .author-content-item-tips 友链
-        span.author-content-item-title 最新文章订阅
-        .content-bottom
-          .tips=theme.friends_vue.top_tips
-        .banner-button-group
-          a.banner-button(onclick='pjax.loadUrl("/about")')
-            i.anzhiyufont.anzhiyu-icon-arrow-circle-right(style='font-size: 22px; margin-right: 0.25rem')
-            span.banner-button-text 关于本人
-    .title-h2-a
-      .title-h2-a-left
-        h2(style='padding-top:0;margin:.6rem 0 .6rem') 🎣 钓鱼
-        a.random-post-start(href='javascript:fetchRandomPost();')
-          i.anzhiyufont.anzhiyu-icon-arrow-rotate-right
-      .title-h2-a-right
-        a.random-post-all(href='/link/') 全部友链
-    #random-post
+.fcircle_page.ae-circle
+  if theme.friends_vue.enable && theme.friends_vue.apiurl
+    .ae-circle-head
+      p= theme.friends_vue.top_tips
+      a.ae-back-link(href="/about/") 关于本人
+    include ./friend-visit.pug
     #hexo-circle-of-friends-root
-
-  if (theme.friends_vue.apiurl)
-    script(defer data-pjax src=url_for(theme.asset.random_friends_post_js))
-  script(defer data-pjax src=url_for(theme.friends_vue.vue_js))
+    if theme.friends_vue.vue_js
+      script(defer data-pjax src=url_for(theme.friends_vue.vue_js))
+  else
+    #hexo-circle-of-friends-root.ae-circle-head
+      img.nolazyload(src="/images/home/xianghu.webp" width=800 height=400 alt="")
+      div
+        span.ae-kicker FRIENDS
+        strong 去朋友的小屋坐坐
+        p 暂时没有同步好友的新文章。选一家博客，去看看他们最近写了什么吧。
+        a.ae-back-link(href="/link/") 全部友链 →
+        a.ae-about-link(href="/about/") 关于本人
+    include ./friend-visit.pug
+    nav.ae-neighbor-list(aria-label="朋友的博客")
+      each item in friends
+        a(href=item.link target="_blank" rel="noopener noreferrer")= item.name + ' ↗'
+  != page.content

@@ -1,10 +1,12 @@
 extends includes/layout.pug
 
 block content
-  #page
-    if top_img === false && !page.top_single
+  #page(data-section=page.path.split("/")[0] data-kind=page.type || "article")
+    if top_img === false && !page.top_single && !["album","album_detail","about","essay","equipment","music"].includes(page.type)
       h1.page-title= page.title
     case page.type
+      when 'envelope'
+        include includes/page/message.pug
       when 'tags'
         include includes/page/tags.pug
       when 'link'

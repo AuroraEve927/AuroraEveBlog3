@@ -1,4 +1,5 @@
-.tag-cloud-list.is-center
-  #tag
-    #tag-page-tags
-      !=tags_page_list("tags")
+include ../mixins/topics.pug
+p.ae-topic-summary
+  = site.tags.length + ' 个标签，按文章数量排列。'
+  a(href='/categories/') 按分类查看 →
++topics('tags')

@@ -3,13 +3,16 @@
 
 #body-wrap.error
   include ./header/index.pug
-  .error-box
-    #error-wrap
+  main.error-box
+    #error-wrap(tabindex="-1")
       .error-content
         .error-img(style=error_404_bg_img)
         .error-info
           h1.error_title= '404'
           .error_subtitle= theme.error_404.subtitle
+          button.ae-search-404(type='button' onclick='document.querySelector("#search-button button").click()')
+            i.anzhiyufont.anzhiyu-icon-magnifying-glass(aria-hidden='true')
+            | 搜索文章
           a.button--animated(href=config.root)
             i.anzhiyufont.anzhiyu-icon-rocket
             = _p('回到主页')
@@ -26,7 +29,7 @@
             .aside-list-item(class=no_cover)
               if post_cover && theme.cover.aside_enable
                 a.thumbnail(href=url_for(link) title=title)
-                  img(src=url_for(post_cover) onerror=`this.onerror=null;this.src='${url_for(theme.error_img.post_page)}'` alt=title)
+                  img.nolazyload(src=url_for(card_cover(post_cover)) width=220 height=140 loading="lazy" decoding="async" alt=title)
               .content
                 a.title(href=url_for(link) title=title)= title
                 if theme.aside.card_recent_post.sort === 'updated'

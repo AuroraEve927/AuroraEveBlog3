@@ -1,0 +1,229 @@
+# 用文章文件名作键。摘要仅供首页、归档与搜索预览，正文保留原来的叙述。
+# opening 用于封面标题与首个正文标题重复时，保留原章节的锚点。
+IELTS:
+  style: study
+  summary: 雅思备考资料，收集机考模拟、听力与阅读课程和个人练习笔记。
+绍兴旅游攻略:
+  style: travel
+  summary: 高铁、地铁和打车怎么选，去绍兴的路程、费用、车站与候补记录。
+hello-world:
+  style: code
+  summary: Hexo 的第一篇示例文章，演示新建、预览、生成与部署。
+20250927小记:
+  style: note
+  summary: 生日这天的学习、音乐节，以及一首关于风的小诗。
+620今日小记:
+  style: note
+  opening: 毕业典礼这一天
+  summary: 早晨集合、毕业典礼和领取毕业证书那几天的小运气。
+如何做一份旅行攻略:
+  style: travel
+  summary: 巴丹吉林的旅行计划，出行装备、游玩顺序和想去的景点。
+想玩的地方:
+  style: travel
+  opening: 旅行心愿单
+  summary: 从喀拉峻、巴丹吉林到川西，记下想去走走的地方。
+'20250507':
+  style: note
+  summary: 记录为了毕业论文第一次通宵的经历。
+唐唐的句子:
+  style: essay
+  summary: 收集的句子与文案，也有网易云的片段和疯狂星期四的玩笑。
+紫金港三件套晚霞延时:
+  style: film
+  summary: 一段紫金港的晚霞延时，记录天空一点点变换色彩。
+银河拱桥拍摄指南:
+  style: photo
+  summary: 江浙沪附近的拍摄地点、随身物品、参数设置与后期教程。
+个人网站-博客搭建教程:
+  style: code
+  summary: 用 Hexo 和安知鱼搭建个人博客，附换电脑迁移、相册维护与部署记录。
+CET6:
+  style: study
+  summary: 大学英语六级听力练习与课程收藏。
+Hello-InDesign:
+  style: study
+  summary: 学习 InDesign 排版时记录的入门视频与操作笔记。
+无畏契约乱斗、:
+  style: gallery
+  summary: 用对局截图记下无畏契约的战绩与段位变化。
+如何制作一本属于自己的摄影作品集:
+  style: photo
+  summary: 从想做一本摄影集开始，记录制作过程、版式参考和前言文案。
+机械复试:
+  style: study
+  summary: 浙江大学机械相关的考研复试资料和笔试准备笔记。
+tasks:
+  style: note
+  opening: 待办清单
+  summary: 毕业设计、考试、数学和摄影集的个人待办清单。
+跟我150天笔记:
+  style: study
+  summary: 英语听力课程笔记，收集介词用法、缩读和连读实例。
+飞书域名邮箱:
+  style: resources
+  summary: 用飞书配置自定义域名邮箱的图文与视频参考。
+Hello-MATLAB:
+  style: study
+  summary: MATLAB 入门课程与界面操作笔记。
+如何开设MC服务器:
+  style: resources
+  summary: 原版和 Fabric 两种服务器的环境记录、工具与参考链接。
+一份非常简短的毕设流程:
+  style: resources
+  summary: 从整理文献、使用 Zotero 到正式写作的毕业设计笔记。
+滕王阁序:
+  style: note
+  summary: 从一段视频想到的《滕王阁序》片段和随记。
+天亮了。:
+  style: draft
+  summary: 这篇记录只留下了标题与日期，暂时没有正文。
+verify:
+  style: verification
+  summary: 博客订阅服务的原始验证记录。
+Forest River:
+  style: photo
+  opening: 一张壁纸的故事
+  summary: 一张森林溪流壁纸以及为它装上的 Wallpaper Engine。
+一些碎碎念:
+  style: note
+  summary: 记下关于创新、迭代和灵感的几个念头。
+7日音乐:
+  style: note
+  summary: 给喜欢的音乐留一份记录，按目录翻看歌单。
+摄影知识汇总:
+  style: photo
+  summary: 寻找自己的 25 号底片。常用相机设置、拍摄参数与随时翻看的摄影知识。
+qt学习笔记:
+  style: code
+  summary: Qt 开发环境、常用约定和主要函数的学习笔记。
+今日小记2:
+  style: note
+  summary: 关于心情的晴雨与一张来自 NASA 的天文照片。
+hexo配置总结:
+  style: code
+  summary: 搭建 Hexo 博客时遇到的配置问题与参考资料。
+分享几个论坛以及2个电子笔记软件:
+  style: resources
+  summary: 从尝试 V2EX 和 LINUX DO 开始，聊聊论坛、阅读和两款笔记软件。
+添加音乐播放器:
+  style: code
+  opening: 给博客加一首歌
+  summary: 给博客添加音乐播放器的过程和遇到的问题。
+Hello-AfterEffects:
+  style: study
+  summary: After Effects 常用图层属性快捷键和插件参考。
+生僻的成语:
+  style: note
+  opening: 成语摘记
+  summary: 「不置可否」的读音和释义。
+Hello-PowerPoint:
+  style: study
+  summary: 从帮助观众理解内容出发，整理演示文稿的逻辑、字体与标题设计案例。
+重生吧-我的电脑:
+  style: resources
+  summary: 一次电脑开机故障之后，记录备份、重装和常用软件。
+你好-达芬奇:
+  style: study
+  summary: 达芬奇视频教程笔记，记下文字效果和补色关系。
+今日小记:
+  style: note
+  opening: 考试周的几天
+  summary: 一场考试之前的五天复习记录。
+今日一句:
+  style: verse
+  opening: 摘自《费力吟》
+  summary: 「事无巨细，人有得失。」摘录《费力吟》中的一句话。
+优雅地在word中插入代码块:
+  style: code
+  opening: 排版遇到的问题
+  summary: 对比在线生成、VS Code 和 Word 宏等代码排版方法。
+费米悖论:
+  style: draft
+  summary: 尚未写下正文，保留这篇关于费米悖论的记录入口。
+六一特辑-快来回顾一下昔日看过的动画片吧:
+  style: feature
+  summary: 从《铁甲小宝》到《海绵宝宝》，翻看 54 部童年动画和关于它们的回忆。
+让真理建构的世界充满正义的风:
+  style: essay
+  opening: 关于真理与正义的思考
+  summary: 从「存在」谈起，记录关于真理、光与正义的思考。
+什么是正义:
+  style: essay
+  opening: 结果与过程
+  summary: 结果正义和过程正义，究竟哪个更重要？
+水一贴:
+  style: photo
+  summary: 记一场晚霞与「长天秋水」。
+梦隙碎笔:
+  style: essay
+  opening: 随想
+  summary: 从头顶的星空与内心的道德法则写起的思考。
+如何入门哲学:
+  style: resources
+  opening: 从哪里开始
+  summary: 哲学入门的参考材料、学习历程和经验分享。
+小众的生产力软件:
+  style: resources
+  summary: 日历、截图、看图与写作工具的使用记录。
+春江花月夜:
+  style: verse
+  opening: 张若虚 · 春江花月夜
+  summary: 张若虚的《春江花月夜》，连同赏析与译文一起收藏。
+转载-名人名言:
+  style: essay
+  opening: 名句摘录
+  summary: 从史铁生的文字写起，收集名言与读到它们时的感受。
+金铲铲十剪纸:
+  style: film
+  opening: 对局视频
+  summary: 金铲铲之战的十剪纸对局视频。
+永久是这个世界上最大的伪命题:
+  style: essay
+  opening: 从「永久」说起
+  summary: 从童年游戏里的「永久」说起，尝试拆解这个词和相关的命题。
+尼布尔的祈祷文:
+  style: verse
+  opening: 原文与摘记
+  summary: 收藏尼布尔的祈祷文，重读关于平静、勇气与智慧的句子。
+元岁：别急，你的人生才刚刚开始:
+  style: essay
+  summary: 关于成长、环境和人生选择的一篇短文。
+战斗！爽！！！:
+  style: gallery
+  opening: 四场对局记录
+  summary: 四连胜之后，把金铲铲的阵容、结算和名次曲线存进相册。
+被讨厌的勇气读后感:
+  style: essay
+  summary: 读完《被讨厌的勇气》之后写下的感受与思考。
+深夜发疯:
+  style: note
+  summary: 一段关于高维世界的视频引出的深夜随想。
+常用快捷键:
+  style: study
+  opening: 按软件查找
+  summary: AutoCAD 与 Visual Studio 的常用快捷键。
+智慧的学问_24版:
+  style: resources
+  opening: 2024 版资源导读
+  summary: 2024 版学习资料，收录提问的智慧、CS 自学指南和不同学科的参考链接。
+智慧的学问:
+  style: resources
+  opening: 资源导读
+  summary: 按摄影、数学、物理、哲学与计算机等学科整理的学习资料与个人观点。
+img404:
+  style: resources
+  summary: 记录博客搭建过程中图片显示异常的问题与示例。
+写小作业的Latex模板:
+  style: code
+  summary: 用 LaTeX 排版小作业的模板、适用范围和成品示例。
+取名的抽象艺术:
+  style: essay
+  opening: 起名素材
+  summary: 从游戏昵称到不同版本的名字清单，收集抽象的取名素材。
+我的第一篇博客:
+  style: photo
+  summary: 关于建站的起点、春天的太子湾与当时想留下的记忆。
+搭建个人博客:
+  style: code
+  summary: 早期建站记录，包含 Hexo、主题切换、部署与一路遇到的问题。

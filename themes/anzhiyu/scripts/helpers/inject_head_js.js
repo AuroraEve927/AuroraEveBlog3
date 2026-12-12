@@ -16,31 +16,20 @@ hexo.extend.helper.register("inject_head_js", function () {
   const createLocalStore = () => {
     return `
       win.saveToLocal = {
-        set: (key, value, ttl) => {
+        set(key, value, ttl) {
           if (ttl === 0) return
-          const now = Date.now()
-          const expiry = now + ttl * 86400000
-          const item = {
-            value,
-            expiry
-          }
-          localStorage.setItem(key, JSON.stringify(item))
+          try {
+            const expiry = Date.now() + ttl * 86400000
+            localStorage.setItem(key, JSON.stringify({ value, expiry }))
+          } catch { /* Blocked storage should not disable navigation. */ }
         },
-      
-        get: key => {
-          const itemStr = localStorage.getItem(key)
-      
-          if (!itemStr) {
-            return undefined
-          }
-          const item = JSON.parse(itemStr)
-          const now = Date.now()
-      
-          if (now > item.expiry) {
-            localStorage.removeItem(key)
-            return undefined
-          }
-          return item.value
+        get(key) {
+          try {
+            const item = JSON.parse(localStorage.getItem(key))
+            if (!item) return
+            if (Date.now() > item.expiry) localStorage.removeItem(key)
+            else return item.value
+          } catch { /* Ignore unavailable storage and stale entries. */ }
         }
       }
     `;

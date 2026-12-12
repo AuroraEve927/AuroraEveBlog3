@@ -1,6 +1,6 @@
 if theme.post_copyright.enable && page.copyright !== false
   - let author = page.copyright_author || config.author
-  - let url = page.copyright_url || page.permalink
+  - let url = page.copyright_url || urlNoIndex()
   - let info = page.copyright_info || _p('post.copyright.copyright_content', theme.post_copyright.license_url, theme.post_copyright.license, config.url, config.title)
   .post-copyright
     .copyright-cc-box
@@ -10,17 +10,17 @@ if theme.post_copyright.enable && page.copyright !== false
       - let copyright_author_img_front = theme.post_copyright.copyright_author_img_front ? theme.post_copyright.copyright_author_img_front : theme.avatar.img
       - let copyright_author_link = theme.post_copyright.copyright_author_link ? theme.post_copyright.copyright_author_link : '/'
       a.post-copyright__author_img(href=url_for(copyright_author_link) title='头像')
-        img.post-copyright__author_img_back(src=url_for(copyright_author_img_back) title='头像' alt='头像')
-        img.post-copyright__author_img_front(src=url_for(copyright_author_img_front) title="头像" alt='头像')
+        img.post-copyright__author_img_back.nolazyload(src=url_for(copyright_author_img_back === "/img/avatar.jpg" ? "/images/home/avatar.webp" : copyright_author_img_back) width=90 height=90 loading="lazy" alt="")
+        img.post-copyright__author_img_front.nolazyload(src=url_for(copyright_author_img_front === "/img/avatar.jpg" ? "/images/home/avatar.webp" : copyright_author_img_front) loading="lazy" width=90 height=90 alt=author)
       .post-copyright__author_name=author
       .post-copyright__author_desc=config.subtitle
     .post-copyright__post__info
-      if (page.copyright_author && page.copyright_author !== config.author)
+      if (page.copyright_author && page.copyright_author !== config.author) || page.title.startsWith("转载")
         a.post-copyright__reprint(title="该文章为转载文章，注意版权协议" href=url_for(url)) 转载
       else
         a.post-copyright__original(title="该文章为原创文章，注意版权协议" href=url_for(url)) 原创
-      a.post-copyright-title
-        span(onclick=`rm.copyPageUrl('${theme.post_copyright.decode ? decodeURI(url) : url}')`)=pageTitle
+      a.post-copyright-title(href=url)
+        span=pageTitle
     //- ptool
     if theme.ptool.enable
       include ./ptool.pug
@@ -39,7 +39,7 @@ if theme.post_copyright.enable && page.copyright !== false
                   =item.name
                   span.tagsPageCount=item.length
 
-      !=partial('includes/third-party/share/index.pug', {}, {cache: true})
+      include ../third-party/share/index.pug
     else
       .tag_share
         .post-meta__box
@@ -60,4 +60,4 @@ if theme.post_copyright.enable && page.copyright !== false
                   =item.name
                   span.tagsPageCount=item.length
 
-        !=partial('includes/third-party/share/index.pug', {}, {cache: true})
+        include ../third-party/share/index.pug

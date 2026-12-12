@@ -57,7 +57,7 @@ cover:
 
 # 方法四：NotePad--（暂不可用）
 
-软件安装网站：https://gitee.com/cxasm/notepad--；https://github.com/cxasm/notepad--
+软件安装网站：[Gitee](https://gitee.com/cxasm/notepad--) 或 [GitHub](https://github.com/cxasm/notepad--)
 
 视频教程：[怎样在Word中插入高亮代码？快速在Word文档插入代码块方法分享︱计算机论文排版加分项_哔哩哔哩_bilibili](https://www.bilibili.com/video/BV1of4y1r76g/?spm_id_from=333.337.search-card.all.click&vd_source=851eb39e369398dfd488218128ad07b6)
 

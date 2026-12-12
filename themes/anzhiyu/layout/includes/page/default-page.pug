@@ -1,2 +1,38 @@
-#article-container
-  != page.content
+- const pathPart = page.path.split('/')[0]
+- const films = pathPart === 'movies'
+- const stars = pathPart === 'STARS'
+if films || stars
+  - const directory = directory_view(page.content, films)
+  .ae-directory(data-directory)
+    .ae-directory-controls
+      .ae-query
+        label(for="directory-input")= films ? '查找片名或进度' : '搜站名、类别或域名'
+        input#directory-input(type="search" autocomplete="off" placeholder=films ? '例如 星际穿越' : '例如 英语、Oxford 或 github.com')
+        button.ae-reset(type="button" data-clear) 清空
+      if films
+        .ae-shelves(role="group" aria-label="观看状态")
+          button(type="button" data-filter="" aria-pressed="true") 全部
+          each group in directory.groups
+            button(type="button" data-filter=group.id aria-pressed="false")= group.title
+      else
+        select(data-category aria-label="选择网站分类")
+          option(value="") 全部分类
+          each group in directory.groups
+            option(value=group.id)= group.title + ' · ' + group.size
+      output(aria-live="polite" data-summary=films ? '全部记录' : directory.sites+' 个网址')= films ? '全部记录' : directory.sites + ' 个网址'
+    p.ae-no-hits(hidden) 没有找到匹配的内容，换个词或清空筛选吧。
+    #article-container!= directory.html
+else
+  if pathPart === 'oldabout'
+    nav.ae-links(aria-label='关于页索引')
+      if page.path.endsWith('/oldindex.html')
+        a(href='/oldabout/') 最新关于页
+        a(href='/oldabout/#更新记录') 最新更新日志
+      else
+        a(href='#个人介绍') 个人介绍
+        a(href='#更新记录') 更新记录
+        a(href='#一些DREAM') 梦想清单
+        a(href='#喜欢的一些句子') 句子收藏
+        a(href='/oldabout/oldindex.html') 历史存稿
+  #article-container
+    != page.content

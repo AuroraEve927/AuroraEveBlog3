@@ -1,10 +1,13 @@
 div
   script(src=url_for(theme.asset.utils))
-  script(src=url_for(theme.asset.main))
-  script(src='/js/version.js')
-  script(src='/js/aurora.js')
-  script(src='/js/photo-journal.js')
-  script(src='/js/reading-position.js')
+  script(defer src=url_for(theme.asset.main))
+  script(defer src='/js/version.js')
+  script(defer src='/js/aurora.js')
+  script(defer src='/js/photo-journal.js')
+  script(defer src='/js/sky.js')
+  script(defer src='/js/reading-position.js')
+  script(defer src='/js/collections.js')
+  script(defer src='/js/reading-tools.js')
   if theme.comments.use.includes('Twikoo')
     include ./third-party/comments/loader.pug
 
@@ -14,13 +17,13 @@ div
   if theme.medium_zoom
     script(src=url_for(theme.asset.medium_zoom))
   else if theme.fancybox
-    script(src=url_for(theme.asset.fancybox))
+    script(defer src=url_for(theme.asset.fancybox))
 
   if theme.instantpage
     script(src=url_for(theme.asset.instantpage), type='module')
 
   if theme.lazyload.enable
-    script(src=url_for(theme.asset.lazyload))
+    script(defer src=url_for(theme.asset.lazyload))
 
   if theme.snackbar.enable
     script(src=url_for(theme.asset.snackbar))
@@ -59,6 +62,8 @@ div
 
 
   .js-pjax
+    //- PJAX evaluates standalone script selectors as JavaScript. A nested JSON-LD element stays inert.
+    script#page-schema(type="application/ld+json")!= meta.json
     if theme.peoplecanvas.enable && is_home()
       script.
         if (typeof gsap === "object") {
@@ -103,7 +108,7 @@ div
   //- 即刻依赖waterfall
   script(async data-pjax src=url_for(theme.asset.waterfall))
   //- 文章二维码
-  script(src='/vendor/qrcode.min.js')
+  script(defer src='/vendor/qrcode.min.js')
   //- 右键菜单
   if (theme.rightClickMenu && theme.rightClickMenu.enable)
     script(src=url_for(theme.asset.right_click_menu_js))

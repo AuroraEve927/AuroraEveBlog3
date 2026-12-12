@@ -1,5 +1,6 @@
 ---
-title: link
+title: 友人帐
+description: 博客友链和小伙伴们的独立网站，附上交换友链需要的信息和联系方式。
 date: 2024-03-30 22:19:54
 type: "link"
 ---

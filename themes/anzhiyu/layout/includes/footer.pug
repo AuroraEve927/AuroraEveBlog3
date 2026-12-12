@@ -13,7 +13,8 @@
               use(xlink:href=`#`+ item.icon)
           else if (item.icon.startsWith("anzhiyu"))
             i.anzhiyufont(class=`${item.icon}`)
-      img.footer_mini_logo(title="返回顶部", alt="返回顶部" onclick="anzhiyu.scrollToDest(0, 500)", src=centerImg, size="50px")
+      button.ae-footer-top(type="button" aria-label="返回顶部" title="返回顶部" onclick="anzhiyu.scrollToDest(0, 500)")
+        img.footer_mini_logo.nolazyload(alt="" loading="lazy" src="/images/home/avatar.webp" width=50 height=50)
       each item, index in rightInfo
         a.deal_link(href=url_for(item.link) title=item.title)
           if (item.icon.startsWith("fa"))
@@ -36,7 +37,7 @@
   if theme.footer.runtime.enable
     #workboard
       if work_img != null
-        img(src=`${work_img}`, alt=`${work_description}`, title=`${work_description}`, class="workSituationImg boardsign")
+        img(src=`${work_img}`, alt=`${work_description}`, title=`${work_description}`, class="workSituationImg boardsign nolazyload" width=130 height=20 loading="lazy")
       #runtimeTextTip
   if theme.footer.custom_text
     .footer_custom_text!=`${theme.footer.custom_text}`
@@ -62,7 +63,7 @@
     p#ghbdages
       each item in theme.footer.bdageitem.list
         a.github-badge(target='_blank' href=item.link style='margin-inline:5px' data-title=item.message title=item.message)
-          img(src=item.shields alt=item.message)
+          img.nolazyload(src=item.shields loading="lazy" alt=item.message height=20)
 
 if theme.footer.footerBar && theme.footer.footerBar.enable
   #footer-bar

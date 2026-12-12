@@ -324,9 +324,8 @@ li.card-category-list-item {
   cursor: default;
 }
 #aside-content #card-toc .toc-content .toc-link:not(.active) span {
-  opacity: 0.6;
+  opacity: 1;
   cursor: pointer;
-  filter: blur(1px);
   transition: 0.3s;
 }
 #aside-content #card-toc:hover .toc-content .toc-link:not(.active) span {
@@ -386,11 +385,6 @@ li.card-category-list-item {
 #article-container hr:before {
   content: none;
 }
-
-#anMusic-page-meting 
-  +maxWidth768()
-    .aplayer.aplayer-withlist .aplayer-list
-      opacity: 0
 
 #body-wrap
   &.open

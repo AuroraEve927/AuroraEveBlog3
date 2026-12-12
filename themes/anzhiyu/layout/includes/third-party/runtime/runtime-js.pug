@@ -1,66 +1,35 @@
-- let launch_time = theme.footer.runtime.launch_time
-- let offduty_img = theme.footer.runtime.offduty_img
-- let offduty_description = theme.footer.runtime.offduty_description
-script(async=true).
-  (function () {
-    var grt = new Date("#{launch_time}"); //设置网站上线时间
-    var now = new Date();
-    var dnum;
-    var hnum;
-    var mnum;
-    var snum;
-    var nowHour;
-
-    // 计算并更新天数、小时数、分钟数和秒数
-    function updateTime() {
-      now = new Date(); // 更新 now 的值
-      nowHour = now.getHours(); // 更新 nowHour 的值
-      var days = (now - grt) / 1000 / 60 / 60 / 24;
-      dnum = Math.floor(days);
-      var hours = (now - grt) / 1000 / 60 / 60 - 24 * dnum;
-      hnum = Math.floor(hours);
-      if (String(hnum).length == 1) {
-        hnum = "0" + hnum;
+- const runtime = theme.footer.runtime
+script.
+  (() => {
+    const launch = new Date('!{runtime.launch_time}')
+    const format = value => String(value).padStart(2, '0')
+    const badges = [
+      ['!{runtime.offduty_img}', '!{runtime.offduty_description}'],
+      ['!{runtime.work_img}', '!{runtime.work_description}']
+    ]
+    function tick() {
+      const slot = document.getElementById('runtimeTextTip')
+      if (!slot || document.hidden) return
+      const now = new Date()
+      const elapsed = Math.floor((now - launch) / 1000)
+      const days = Math.floor(elapsed / 86400)
+      const hours = format(Math.floor(elapsed / 3600) % 24)
+      const minutes = format(Math.floor(elapsed / 60) % 60)
+      const seconds = format(elapsed % 60)
+      const badge = document.querySelector('#workboard .workSituationImg')
+      const [src, description] = badges[Number(now.getHours() >= 9 && now.getHours() < 18)]
+      if (badge && badge.getAttribute('src') !== src) {
+        badge.src = src
+        badge.title = description
+        badge.alt = description
       }
-      var minutes = (now - grt) / 1000 / 60 - 24 * 60 * dnum - 60 * hnum;
-      mnum = Math.floor(minutes);
-      if (String(mnum).length == 1) {
-        mnum = "0" + mnum;
+      if (!slot.querySelector('#runtime')) {
+        slot.innerHTML = '本站居然运行了 <span class="ae-days"></span> 天 <span id="runtime"></span> <i aria-hidden="true" class="anzhiyufont anzhiyu-icon-heartbeat"></i>'
       }
-      var seconds = (now - grt) / 1000 - 24 * 60 * 60 * dnum - 60 * 60 * hnum - 60 * mnum;
-      snum = Math.round(seconds);
-      if (String(snum).length == 1) {
-        snum = "0" + snum;
-      }
+      slot.querySelector('.ae-days').textContent = days
+      slot.querySelector('#runtime').textContent = hours + ' 小时 ' + minutes + ' 分 ' + seconds + ' 秒'
     }
-
-    // 更新网页中显示的网站运行时间
-    function updateHtml() {
-      const footer = document.getElementById("footer");
-      if (!footer) return
-      let currentTimeHtml = "";
-      if (nowHour < 18 && nowHour >= 9) {
-        // 如果是上班时间，默认就是"安知鱼-上班摸鱼中.svg"图片，不需要更改
-        currentTimeHtml = `本站居然运行了 ${dnum} 天<span id='runtime'> ${hnum} 小时 ${mnum} 分 ${snum} 秒 </span><i class='anzhiyufont anzhiyu-icon-heartbeat' style='color:red'></i>`;
-      } else {
-        // 如果是下班时间，插入"安知鱼-下班啦.svg"图片
-        let img = document.querySelector("#workboard .workSituationImg");
-        if (img != null) {
-          img.src = "#{offduty_img}";
-          img.title = "#{offduty_description}";
-          img.alt = "#{offduty_description}";
-        }
-
-        currentTimeHtml = `本站居然运行了 ${dnum} 天<span id='runtime'> ${hnum} 小时 ${mnum} 分 ${snum} 秒 </span><i class='anzhiyufont anzhiyu-icon-heartbeat' style='color:red'></i>`;
-      }
-
-      if (document.getElementById("runtimeTextTip")) {
-        document.getElementById("runtimeTextTip").innerHTML = currentTimeHtml;
-      }
-    }
-
-    setInterval(() => {
-      updateTime();
-      updateHtml();
-    }, 1000);
-  })();
+    tick()
+    setInterval(tick, 1000)
+    document.addEventListener('pjax:complete', tick)
+  })()

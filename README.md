@@ -14,6 +14,7 @@ npm run clean
 npm run build
 npm test
 npm run test:browser
+npm run test:journeys
 npm run server
 ```
 
@@ -24,17 +25,28 @@ npm run server
 ```powershell
 $env:SITE_URL = 'https://blog.auroraeve.com/'
 npm run test:browser
+npm run test:journeys
 Remove-Item Env:SITE_URL
 ```
+
+`npm run test:journeys` 在站内模拟键盘、触屏、分页、筛选、相册、灯箱降级、二维码、复制和音频失败恢复。它拦截所有站外请求和写请求，模拟剪贴板，不发送评论、分享或播放音乐。正式发布后还需用正常网络检查第三方服务。
 
 ## 日常维护
 
 - 在 `source/_posts/` 添加文章。请明确填写发布日期，并保持已发布的文件名，以便旧链接继续工作。
 - 在 `_config.anzhiyu.yml` 的 `home_top` 中设置首页标语、快捷入口和推荐文章。推荐使用文章文件名作为 `slug`。
-- 在 `source/_data/journal.yml` 中维护封面、摘要、短文和「沿途拾光」的照片。图片放在 `source/images/home/`。完整年度相册仍由 `source/_data/album.yml` 管理。
+- 在 `source/_data/journal.yml` 中维护封面、短文和「沿途拾光」的照片。每篇文章的摘要、阅读版式和同名章节的显示名称在 `source/_data/reading.yml` 中维护。图片放在 `source/images/home/`。完整年度相册仍由 `source/_data/album.yml` 管理。
 - 长文章的阅读位置保存在当前浏览器的 `auroraeve:last-read`。首页只显示最近一篇未读完的文章。点击右侧关闭按钮可删除记录，阅读到底后也会清除该条记录。
 - 点击搜索框或按 `/`、`Ctrl+K`、`⌘K`。输入「塞尔达」或「Zelda」，点击沙漏或按回车即可打开 1998 风格搜索。复古搜索从最早的文章开始，只列有旧版页面的文章。按 Esc 返回现代搜索，再按一次关闭。
 - 核心样式、交互脚本和首页图片由本站提供。评论仍连接原 Twikoo 服务，音乐和访问统计也保留原有外部服务。外部服务不可用时仍能浏览文章、搜索和切换版本。
+
+## 专题与相册
+
+- 「点亮星空」的入口在首页推荐图和相册页。用 `journal.yml` 的 `sky` 段选片，`original` 逐字对应 `album.yml` 的作品名。日期和跳转位置由年册数据得到，浏览器只在访客主动打开时请求这一组大图。
+- 新建年度合集时，同时更新 `source/_data/album.yml` 和对应年份的页面目录。日常与风景选集按已有题名选片，规则在 `scripts/collections.js`。年册原图和站内缩略图分开，保留源照片链接。
+- 影单与网址收藏继续在 `source/movies/index.md`、`source/STARS/index.md` 编写，原生链接随 HTML 输出。栏目筛选在切页后自动绑定。修改状态分组或旧章节名时，保留旧锚点的映射。
+- 博客更新记录在 `source/oldabout/index.md`。`/oldabout/oldindex.html` 为历史存稿。网站配置的作者、关于页昵称与历史自述可分别维护。
+- 照片文件与更新说明见[图片和发布检查](docs/site-maintenance.md)。
 
 ## 旧版和素材
 
