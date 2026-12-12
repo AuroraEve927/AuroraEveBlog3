@@ -70,6 +70,7 @@ function classicHtml(path, html, widgets) {
     .replace('href="/posts/571d.html"', 'href="https://www.apple.com.cn/macbook-pro/"')
     .replace(/<a [^>]*href="\/posts\/e140\.html"[^>]*>.*?<\/a>/, '')
     .replace(/data-lazy-src="(?:undefined|null)"/g, 'data-lazy-src="/img/friend_404.gif"')
+    .replace(/(id="busuanzi_value_\w+">)<i class="anzhiyufont anzhiyu-icon-spinner anzhiyu-spin"><\/i>/g, '$1—')
     .replace(encodeURI('/categories/前端开发/'), encodeURI('/categories/教程/'))
     .replace(encodeURI('/categories/大学生涯/'), '/archives/2024/')
     .replace(encodeURI('/categories/生活日常/'), encodeURI('/categories/梦隙碎笔/'))

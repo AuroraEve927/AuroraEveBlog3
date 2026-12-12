@@ -3,12 +3,15 @@ const assert = require('node:assert/strict')
 const { join } = require('node:path')
 const { readFileSync, readdirSync } = require('node:fs')
 const { brotliDecompressSync } = require('node:zlib')
+const { createHash } = require('node:crypto')
 const { load } = require('cheerio')
 
 const dir = join(__dirname, '../public')
 const read = name => readFileSync(join(dir, name), 'utf8')
 const origin = 'https://blog.auroraeve.com'
-const files = new Set(readdirSync(dir, { recursive: true }).map(filename => filename.replaceAll('\\', '/')))
+const files = new Set(readdirSync(dir, { recursive: true, withFileTypes: true })
+  .filter(item => item.isFile())
+  .map(item => join(item.parentPath, item.name).slice(dir.length + 1).replaceAll('\\', '/')))
 const html = [...files].filter(file => file.endsWith('.html'))
 const classic = html.filter(name => name.startsWith('classic/'))
 const modern = html.filter(name => !name.startsWith('classic/'))
@@ -89,6 +92,7 @@ test('Homepage ships real content and no demo state', () => {
   assert.equal($('.ae-open-gallery').length, 1)
   assert.equal($('.ae-bookmark[hidden]').length, 1)
   assert.equal($('.ae-bookmark strong').text(), '')
+  assert.equal($('[id^=busuanzi_value] .anzhiyu-icon-spinner').length, 0)
   assert.equal($('.ae-slide:not([hidden])').length, 1)
   assert.equal($('.ae-slide').length, $('.ae-feature-controls [data-slide]').length)
   assert.equal($('.ae-post').length, 10)
@@ -100,4 +104,13 @@ test('Homepage ships real content and no demo state', () => {
   assert.equal($('a[href="https://betablog.auroraeve.com/"]').length > 0, true)
   assert.doesNotMatch(home + read('js/reading-position.js'), /demo=|127\.0\.0\.1|\/proposal\/|loginToken=/)
   assert.match(read('vendor/Meting2.min.js'), /meting:error/)
+})
+
+test('Returning readers cannot reuse an outdated Blog3 script or stylesheet', () => {
+  const $ = load(read('index.html'))
+  const refs = $('script[src],link[rel=stylesheet]').toArray().map(node => node.attribs.src || node.attribs.href)
+  for (const path of ['css/index.css', 'js/main.js', 'js/utils.js', 'js/search/local-search.js']) {
+    const digest = createHash('sha256').update(readFileSync(join(dir, path))).digest('hex').slice(0, 12)
+    assert.ok(refs.includes('/' + path + '?v=' + digest), path)
+  }
 })
