@@ -16,7 +16,7 @@ include ../mixins/sky.pug
   .ae-books
     each book, index in books
       - const photo = picture_info(book.cover)
-      a.card.ae-book(href=book.url aria-label=book.year + ' 年度相册，' + book.entries.length + ' 条记录')
+      a.card.ae-book(tabindex='0' href=book.url aria-label=book.year + ' 年度相册，' + book.entries.length + ' 条记录')
         picture
           source(media="(max-width: 650px)" srcset=photo.preview || book.cover)
           img.nolazyload(src=photo.preview || book.cover srcset=photo.large ? photo.preview+' 640w, '+photo.large+' 1200w' : undefined sizes='(max-width: 650px) 92vw, (max-width: 1400px) 45vw, 620px' width=photo.w height=photo.h loading=index===0 ? 'eager' : 'lazy' decoding="async" alt="")

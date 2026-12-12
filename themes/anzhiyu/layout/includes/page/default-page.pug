@@ -4,22 +4,22 @@
 if films || stars
   - const directory = directory_view(page.content, films)
   .ae-directory(data-directory)
-    .ae-directory-controls
+    .ae-directory-controls(class=films ? 'ae-film-picker' : '')
       .ae-query
         label(for="directory-input")= films ? '查找片名或进度' : '搜站名、类别或域名'
-        input#directory-input(type="search" autocomplete="off" placeholder=films ? '例如 星际穿越' : '例如 英语、Oxford 或 github.com')
+        input#directory-input(type="search" aria-controls="article-container" autocomplete="off" placeholder=films ? '例如 星际穿越' : '例如 英语、Oxford 或 github.com')
         button.ae-reset(type="button" data-clear) 清空
       if films
         .ae-shelves(role="group" aria-label="观看状态")
-          button(type="button" data-filter="" aria-pressed="true") 全部
+          button(type="button" aria-controls="article-container" data-filter="" aria-pressed="true") 全部
           each group in directory.groups
-            button(type="button" data-filter=group.id aria-pressed="false")= group.title
+            button(type="button" aria-controls="article-container" data-filter=group.id aria-pressed="false")= group.title
       else
         select(data-category aria-label="选择网站分类")
           option(value="") 全部分类
           each group in directory.groups
             option(value=group.id)= group.title + ' · ' + group.size
-      output(aria-live="polite" data-summary=films ? '全部记录' : directory.sites+' 个网址')= films ? '全部记录' : directory.sites + ' 个网址'
+      output(aria-live="polite" data-summary=films ? directory.total + ' 条记录' : directory.sites+' 个网址')= films ? directory.total + ' 条记录' : directory.sites + ' 个网址'
     p.ae-no-hits(hidden) 没有找到匹配的内容，换个词或清空筛选吧。
     #article-container!= directory.html
 else

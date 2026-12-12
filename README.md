@@ -20,7 +20,7 @@ npm run server
 
 打开 [本地首页](http://localhost:4000/) 或 [本地旧版](http://localhost:4000/classic/)。构建和预览不需要原 Blog3 文件夹、服务器或 Git 凭据。
 
-`npm test` 扫描生成的站内地址、版本切换、文章索引、相册与首页。浏览器测试会临时启动本地静态服务，阻断第三方请求，在桌面和手机尺寸下操作真实网页。Windows 默认使用 Edge，其他平台默认使用 Chrome。可通过 `BROWSER_CHANNEL` 指定已安装的浏览器。设置 `SITE_URL` 后可对在线站点做同样的交互检查，浏览器会正常校验证书。
+`npm test` 扫描生成的站内地址、版本切换、文章索引、相册与首页。浏览器测试会临时启动本地静态服务，阻断第三方请求，在桌面和手机尺寸下操作真实网页。Windows 默认使用 Edge，其他平台默认使用 Chrome。可通过 `BROWSER_CHANNEL` 指定已安装的 Chromium 系浏览器。用 Playwright 安装了配套引擎时，设置 `BROWSER_ENGINE=webkit` 或 `BROWSER_ENGINE=firefox` 可复跑两组测试。Firefox 的窄屏测试使用触摸和视口模拟。设置 `SITE_URL` 后可对在线站点做同样的交互检查，浏览器会正常校验证书。
 
 ```powershell
 $env:SITE_URL = 'https://blog.auroraeve.com/'

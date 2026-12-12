@@ -43,8 +43,9 @@
 
   let touch
   document.addEventListener('touchstart', event => {
-    touch = event.target.closest('.ae-feature') && event.touches[0]
+    touch = event.touches.length === 1 && event.target.closest('.ae-feature') && event.touches[0]
   }, { passive: true })
+  document.addEventListener('touchcancel', () => { touch = null }, { passive: true })
   document.addEventListener('touchend', event => {
     if (!touch) return
     const dx = event.changedTouches[0].clientX - touch.clientX

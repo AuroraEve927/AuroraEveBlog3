@@ -6,7 +6,7 @@
   const photo = viewer.querySelector('.ae-negative img')
   const year = frame => frame.dataset.date.slice(0, 4)
   const number = n => String(n).padStart(2, '0')
-  let index = 0
+  let index = 0, opener, scrollPosition
 
   function show(next) {
     index = (next + frames.length) % frames.length
@@ -34,7 +34,10 @@
   }
 
   document.addEventListener('click', event => {
-    if (!event.target.closest('.ae-open-gallery')) return
+    const trigger = event.target.closest('.ae-open-gallery')
+    if (!trigger || viewer.open) return
+    opener = trigger
+    scrollPosition = window.scrollY
     // Keep all thumbnails off the initial request path.
     strip.querySelectorAll('img:not([src])').forEach(img => { img.src = img.dataset.photo })
     document.documentElement.classList.add('ae-viewing')
@@ -42,6 +45,7 @@
     show(index)
   })
   viewer.addEventListener('click', event => {
+    if (event.target.closest('.ae-yearbook')) opener = null
     if (event.target === viewer || event.target.closest('.ae-filmclose, .ae-yearbook')) viewer.close()
     const button = event.target.closest('button')
     if (!button) return
@@ -57,7 +61,8 @@
   })
   const figure = viewer.querySelector('figure')
   let start
-  figure.addEventListener('touchstart', event => { start = event.touches[0] }, { passive: true })
+  figure.addEventListener('touchstart', event => { start = event.touches.length === 1 ? event.touches[0] : null }, { passive: true })
+  figure.addEventListener('touchcancel', () => { start = null }, { passive: true })
   figure.addEventListener('touchend', event => {
     if (!start) return
     const dx = event.changedTouches[0].clientX - start.clientX
@@ -65,6 +70,19 @@
     if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) show(index + (dx < 0 ? 1 : -1))
     start = null
   }, { passive: true })
-  viewer.addEventListener('close', () => document.documentElement.classList.remove('ae-viewing'))
-  document.addEventListener('pjax:send', () => { if (viewer.open) viewer.close() })
+  viewer.addEventListener('close', () => {
+    if (viewer.open) return
+    document.documentElement.classList.remove('ae-viewing')
+    start = null
+    // Tapping a button does not always focus it before showModal().
+    if (opener?.isConnected) {
+      window.scrollTo({ top: scrollPosition, behavior: 'instant' })
+      opener.focus({ preventScroll: true })
+    }
+    opener = null
+  })
+  document.addEventListener('pjax:send', () => {
+    opener = null
+    if (viewer.open) viewer.close()
+  })
 })()

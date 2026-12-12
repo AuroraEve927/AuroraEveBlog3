@@ -24,6 +24,15 @@
   }
 
   function examine() {
+    // Some keyboard modes skip ordinary links when moving between controls.
+    // Include the links in navigation groups at their natural DOM position.
+    const groups = [
+      '#sidebar-menus', '#card-toc', '.ae-menu', '.ae-topic-nav', '.ae-topic-grid',
+      '.ae-categories', '.ae-book-nav', '.ae-periods', '.ae-links', '.ae-reading-paths',
+      '#pagination', '#ae-section-list'
+    ]
+    document.querySelectorAll(':is(' + groups.join(',') + ') a[href]:not([tabindex])')
+      .forEach(link => { link.tabIndex = 0 })
     document.querySelectorAll('[data-cover-fallback], .ae-friend-icon img, .ae-illustration, .ae-photo img').forEach(image => {
       if (image.complete && !image.naturalWidth) fallback(image)
     })

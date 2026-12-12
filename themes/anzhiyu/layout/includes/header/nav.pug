@@ -52,7 +52,7 @@ nav#nav(aria-label="主导航")
           i.widget.center
           i.right
         !=partial('includes/anzhiyu/console', {}, {cache:true})
-      a.version-link(href=classic_url(page.path) data-version data-no-instant title='切换到旧版博客')
+      a.version-link(tabindex='0' href=classic_url(page.path) data-version data-no-instant title='切换到旧版博客')
         +icon('rewind', 16)
         | 旧版
       .nav-button#nav-totop

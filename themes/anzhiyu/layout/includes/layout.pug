@@ -8,7 +8,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
   head
     include ./head.pug
   body(data-type="anzhiyu")
-    a.ae-skip(href=page.type === '404' ? '#error-wrap' : '#content-inner') 跳到正文
+    a.ae-skip(tabindex='0' href=page.type === '404' ? '#error-wrap' : '#content-inner') 跳到正文
     #web_bg
     #an_music_bg
     if theme.preloader.enable

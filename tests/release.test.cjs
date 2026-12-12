@@ -119,7 +119,7 @@ test('Every local derivative points to a real image, and yearbook links survive 
   const $ = page('album/index.html')
   for (const [year,minimum] of [[2022,50],[2023,59],[2024,53],[2025,20]]) {
     const path = year+'Yearbook/'
-    assert.equal($('#album a[href="/'+path+'"]').length,1)
+    assert.equal($('#album a[tabindex="0"][href="/'+path+'"]').length,1)
     const book = page(path+'index.html')
     const total = book('.album-item').length
     assert.ok(total>=minimum)
@@ -149,3 +149,31 @@ function readBytes(name) {
   assert.match(name,/^\/images\/[\w-]+\/[\w-]+\.webp$/)
   return fs.readFileSync(join(__dirname,'../public',name))
 }
+
+test('Public bundles keep every module and legacy URL, including on PJAX landings', () => {
+  const bundles = {
+    css: ['version', 'aurora', 'search', 'photo-journal', 'sky', 'reading-position', 'reader', 'collections'],
+    js: ['version', 'aurora', 'photo-journal', 'sky', 'reading-position', 'collections', 'reading-tools']
+  }
+  const normalize = text => text.replaceAll('\r\n','\n').trim()
+  for (const [ext,names] of Object.entries(bundles)) {
+    const path = ext + '/blog4.' + ext
+    const bundle = normalize(read(path))
+    let previous = -1
+    for (const name of names) {
+      const start = bundle.indexOf(normalize(read(ext + '/' + name + '.' + ext)))
+      assert.ok(start > previous, path + ' order or missing module: ' + name)
+      previous = start
+    }
+    for (const file of files) {
+      const markup = read(file)
+      assert.equal(markup.split('/'+path+'?v=').length,2,file)
+      assert.ok(!read('classic/' + file).includes('/'+path),file)
+    }
+  }
+  const $ = page('movies/index.html')
+  const records = $('[data-entry]').length
+  assert.ok(records >= 91)
+  assert.equal($('.ae-shelves button[aria-controls="article-container"]').length,6)
+  assert.equal($('.ae-film-picker output').text(),records + ' 条记录')
+})

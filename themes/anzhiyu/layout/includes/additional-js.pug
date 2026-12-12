@@ -1,13 +1,7 @@
 div
   script(src=url_for(theme.asset.utils))
   script(defer src=url_for(theme.asset.main))
-  script(defer src='/js/version.js')
-  script(defer src='/js/aurora.js')
-  script(defer src='/js/photo-journal.js')
-  script(defer src='/js/sky.js')
-  script(defer src='/js/reading-position.js')
-  script(defer src='/js/collections.js')
-  script(defer src='/js/reading-tools.js')
+  script(defer src='/js/blog4.js')
   if theme.comments.use.includes('Twikoo')
     include ./third-party/comments/loader.pug
 

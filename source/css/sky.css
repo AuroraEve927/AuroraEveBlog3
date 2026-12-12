@@ -20,7 +20,7 @@ html:has(#ae-sky[open]) { overflow: hidden; }
 }
 #ae-sky::backdrop { background: rgb(4 10 22 / 78%); backdrop-filter: blur(8px); }
 #ae-sky [hidden] { display: none !important; }
-#ae-sky .ae-sky-window { padding: clamp(12px,2.4vw,20px); }
+#ae-sky .ae-sky-window { touch-action: pan-y pinch-zoom; padding: clamp(12px,2.4vw,20px); }
 .ae-sky-bar, .ae-sky-info, .ae-sky-controls { display: flex; align-items: center; gap: 12px; }
 #ae-sky strong { font-size: 18px; font-weight: 650; color: #fff2cd; line-height: 1.5; }
 .ae-sky-index { margin-left: auto; font-size: 13px; letter-spacing: .12em; font-variant-numeric: tabular-nums; color: #c6d5e8; }

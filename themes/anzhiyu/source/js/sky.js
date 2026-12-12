@@ -75,7 +75,8 @@
       e.preventDefault()
       show(e.key === 'ArrowLeft' ? -1 : 1)
     }, options)
-    dialog.addEventListener('touchstart', e => { touch = e.touches[0] }, { ...options, passive:true })
+    dialog.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? e.touches[0] : null }, { ...options, passive:true })
+    dialog.addEventListener('touchcancel', () => { touch = null }, options)
     dialog.addEventListener('touchend', e => {
       if (!touch) return
       const dx = e.changedTouches[0].clientX - touch.clientX

@@ -1,4 +1,4 @@
-const { chromium } = require('playwright-core')
+const { launch } = require('./engine.cjs')
 const { strict: assert } = require('node:assert')
 const { createServer } = require('node:http')
 const { once } = require('node:events')
@@ -200,8 +200,7 @@ async function verify() {
       await once(server, 'listening')
     }
     const origin = target ? new URL(target).origin : 'http://127.0.0.1:' + server.address().port
-    const channel = process.env.BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : 'chrome')
-    browser = await chromium.launch({ channel, headless: true })
+    browser = await launch()
     for (const width of [1440, 390]) await run(browser, origin, width)
   } finally {
     await browser?.close()

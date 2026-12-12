@@ -171,11 +171,17 @@ html.ae-menu-open { overflow: hidden; }
 #post #article-container a:not(.headerlink):hover { color: var(--ae-blue); text-decoration-color: var(--ae-blue); }
 #article-container :is(li,p,h2,h3,h4,h5,h6,td:not(.code)) > code,
 #page #article-container :not(pre) > code {
-  color: var(--ae-blue); background: var(--ae-tint); border: 1px solid var(--ae-rule); box-shadow: none;
+  color: var(--ae-blue); background: var(--ae-tint); border: 0; box-shadow: none;
   border-radius: 6px; line-height: inherit; overflow-wrap: anywhere;
 }
 #post #article-container :not(pre) > code { color: var(--ae-blue); background: var(--ae-tint); box-shadow: none; }
-#article-container :is(h2,h3,h4,h5,h6) > a.headerlink { opacity: .6; padding: 0 5px; }
+/* A floated permalink must not steal space from the following table, list or image. */
+#article-container :is(h2,h3,h4,h5,h6):has(> a.headerlink) { display: flow-root; }
+#article-container :is(h2,h3,h4,h5,h6) > a.headerlink {
+  display: grid; place-items: center; opacity: .65; padding: 0; margin-inline-start: 6px;
+  width: 38px; height: 38px; line-height: 1;
+}
+#article-container :is(h2,h3,h4,h5,h6) > a.headerlink::before { font-size: 1.25rem; }
 #article-container :is(h2,h3,h4,h5,h6) > a.headerlink:focus-visible { opacity: 1; }
 #page #article-container blockquote,#post #article-container blockquote { color: var(--ae-copy); background: var(--ae-bg); border: 0; border-left: 4px solid var(--ae-blue); padding: 14px 22px; border-radius: 6px 13px 13px 6px; }
 #post:is([data-format=essay],[data-format=note],[data-format=verse]) #article-container { max-width: 43em; margin-inline: auto; }

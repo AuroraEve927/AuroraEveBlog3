@@ -245,7 +245,7 @@ body :is(a, button, input, [tabindex]):focus-visible { outline: 3px solid var(--
 [data-theme="dark"] .ae-code { background: #23395d; color: #9ec3ff; }
 [data-theme="dark"] .ae-camera { background: #4d3022; color: #ffbb86; }
 [data-theme="dark"] .ae-notebook { background: #123f39; color: #74dac4; }
-.ae-feature { background: #13233c; color: #fff; }
+.ae-feature { background: #13233c; color: #fff; touch-action: pan-y pinch-zoom; }
 .ae-slides, .ae-slide, .ae-slide::before { position: absolute; inset: 0; }
 .ae-slide { color: white; }
 .ae-slide > img { object-position: center 52%; }

@@ -1,6 +1,6 @@
 // Exercise real controls. Only read the selected origin and never post comments,
 // launch third-party apps, write to the system clipboard or play music.
-const { chromium } = require('playwright-core')
+const { launch, engine } = require('./engine.cjs')
 const { createServer } = require('node:http')
 const { once } = require('node:events')
 const { join } = require('node:path')
@@ -19,10 +19,10 @@ async function journey(browser, origin, width) {
   const page = await browser.newPage({
     viewport: { width, height: touch ? 844 : 960 }, deviceScaleFactor: 1,
     locale: 'zh-CN', timezoneId: 'Asia/Shanghai', serviceWorkers: 'block',
-    hasTouch: touch, isMobile: touch, reducedMotion: touch ? 'reduce' : 'no-preference'
+    hasTouch: touch, isMobile: touch && engine !== 'firefox', reducedMotion: touch ? 'reduce' : 'no-preference'
   })
   const errors = [], bad = [], requested = []
-  page.setDefaultTimeout(target ? 16000 : 6000)
+  page.setDefaultTimeout(target ? 16000 : 10000)
   await page.route('**/*', route => {
     const request = route.request(), url = new URL(request.url())
     if (url.origin !== origin || !['GET','HEAD'].includes(request.method())) return route.abort()
@@ -75,6 +75,41 @@ async function journey(browser, origin, width) {
       }, {rail, i})
     }
   }
+  const checkDirectoryWidth = async selector => {
+    const count = await page.locator(selector).count()
+    assert.ok(count >= 3)
+    const gaps = await page.locator(selector).evaluateAll(items => items.map(node => {
+      const area = node.parentElement.getBoundingClientRect()
+      const item = node.getBoundingClientRect()
+      return Math.abs(area.width - item.width)
+    }))
+    assert.ok(gaps.every(value => value < 2),'Directory clipped below heading at ' + page.url())
+  }
+  const swipeBothWays = async (surface, indicator, attr) => {
+    if (!touch || engine !== 'chromium') return
+    const cdp = await page.context().newCDPSession(page)
+    const read = () => attr ? at(indicator).getAttribute(attr) : at(indicator).innerText()
+    const initial = await read()
+    const url = page.url()
+    await at(surface).scrollIntoViewIfNeeded()
+    try {
+      for (const left of [true, false]) {
+        const rect = await at(surface).boundingBox()
+        const y = rect.y + rect.height / 2
+        const points = frac => [{ x: rect.x + rect.width * (left ? 1-frac : frac), y }]
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(.16) })
+        for (let step=2; step<=8; step++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(step/10) })
+          await page.waitForTimeout(25)
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        // Wait for the native fling to settle before the next tap.
+        await page.waitForTimeout(650)
+        assert.equal(page.url(), url, surface + ' swipe navigated away')
+        assert.equal((await read()) === initial, !left, surface + ' selection after swipe')
+      }
+    } finally { await cdp.detach() }
+  }
   const snap = async (label,required=false) => {
     if (!screens || (!required && process.env.SKIP_SHOTS)) return
     mkdirSync(screens,{recursive:true})
@@ -101,6 +136,7 @@ async function journey(browser, origin, width) {
       await focus('label[for="center-console"]')
     }
 
+    await swipeBothWays('.ae-feature', '.ae-feature [data-slide][aria-pressed=true]', 'data-slide')
     const sample = await at('[data-sky-src]').getAttribute('data-sky-src')
     assert.ok(!requested.includes(sample))
     await click('.ae-light-sky')
@@ -114,12 +150,20 @@ async function journey(browser, origin, width) {
     await page.waitForFunction(()=>document.querySelector('.ae-sky-image')?.naturalWidth>1)
     const first = await at('.ae-sky-title').innerText()
     await snap('sky')
+    await swipeBothWays('.ae-sky-image', '.ae-sky-title')
     await page.keyboard.press('ArrowRight')
     assert.notEqual(await at('.ae-sky-title').innerText(),first)
     await click('[data-sky-action=back]')
     assert.equal(await at('.ae-sky-title').innerText(),first)
     await page.keyboard.press('Escape')
     await focus('.ae-light-sky')
+    if (touch) {
+      await click('.ae-open-gallery')
+      await shown('#ae-gallery[open]')
+      await swipeBothWays('.ae-negative', '.ae-frame-title')
+      await page.keyboard.press('Escape')
+      await focus('.ae-open-gallery')
+    }
 
     await at('#toPageText').fill('2')
     await at('#toPageText').press('Enter')
@@ -147,6 +191,8 @@ async function journey(browser, origin, width) {
     assert.ok(await page.locator('.article-sort-item-title').count())
 
     await visit('/movies/')
+    await checkDirectoryWidth('.ae-title-list')
+    assert.equal(await at('.ae-film-picker output').innerText(),await page.locator('[data-entry]').count()+' 条记录')
     await at('#directory-input').fill('星际穿越')
     assert.equal(await page.locator('[data-entry]:visible').count(),1)
     await click('[data-clear]')
@@ -154,6 +200,7 @@ async function journey(browser, origin, width) {
     assert.equal(await page.locator('[data-entry]:visible').count(),6)
     await click('[data-clear]')
     await visit('/STARS/')
+    await checkDirectoryWidth('.ae-directory-group .btn-center')
     await at('#directory-input').fill('Oxford')
     assert.equal(await page.locator('[data-entry]:visible').count(),2)
     await at('[data-category]').selectOption('英语学习')
@@ -296,7 +343,7 @@ async function run() {
   try {
     if(!target){server.listen(0,'127.0.0.1');await once(server,'listening')}
     const origin=target ? new URL(target).origin : 'http://127.0.0.1:'+server.address().port
-    browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || (process.platform==='win32'?'msedge':'chrome')})
+    browser=await launch()
     for(const w of [390,1440]) await journey(browser,origin,w)
   } finally {
     if(browser) await browser.close()
