@@ -8,6 +8,7 @@ const readData = name => hexo.render.renderSync({
   text: readFileSync(join(hexo.source_dir, '_data', name + '.yml'), 'utf8')
 })
 const articles = readData('reading')
+const postAuthor = post => post.copyright_author || post.author || hexo.config.author
 
 const pages = {
   '/': ['摄影、旅行、技术与生活。读一篇随笔，或是在历年相册里找一段光。', 'ride'],
@@ -69,7 +70,7 @@ hexo.extend.helper.register('reading_meta', function (page, originalTitle, canon
   const selected = isArticle && page.cover ? page.cover : (image.startsWith('/') ? image : '/images/home/' + image + '.webp')
   const picture = new URL(selected, hexo.config.url).href
   const description = desc || this.page_description() || hexo.config.description
-  const name = hexo.config.author
+  const author = isArticle ? postAuthor(page) : hexo.config.author
   const schema = {
     '@context': 'https://schema.org',
     '@type': isArticle ? 'BlogPosting' : home ? 'WebSite' : 'WebPage',
@@ -77,15 +78,33 @@ hexo.extend.helper.register('reading_meta', function (page, originalTitle, canon
   }
   if (isArticle) Object.assign(schema, {
     headline: title, datePublished: page.date.toISOString(), dateModified: page.updated.toISOString(),
-    author: { '@type': 'Person', name: page.copyright_author || name }, mainEntityOfPage: canonical
+    author: { '@type': 'Person', name: author }, mainEntityOfPage: canonical
   })
   return {
-    title, description, picture, canonical,
+    title, description, picture, canonical, author,
     tab: home && pageNumber === 1 ? title : title + ' | ' + hexo.config.title,
     robots: route === '/404.html' ? 'noindex,follow' : 'index,follow',
     json: JSON.stringify(schema).replace(/</g, '\\u003c')
   }
 })
+
+// Atom entries otherwise inherit the publisher's name, even on signed essays.
+hexo.extend.filter.register('after_generate', async () => {
+  const feed = hexo.route.get('atom.xml')
+  if (!feed) return
+  const authors = new Map(hexo.locals.get('posts').toArray()
+    .filter(post => postAuthor(post) !== hexo.config.author)
+    .map(post => [decodeURI(post.permalink), postAuthor(post)]))
+  if (!authors.size) return
+  const $ = load(await text(feed), { xml: true })
+  $('feed > entry').each((_, el) => {
+    const author = authors.get(decodeURI($(el).children('id').text()))
+    if (author && !$(el).children('author').length) {
+      $(el).children('id').after($('<author/>').append($('<name/>').text(author)))
+    }
+  })
+  hexo.route.set('atom.xml', $.xml())
+}, 40)
 
 // Normalize the two generated indexes together. Keep original article URLs,
 // tag/category listings and historical HTML. Never match "oldindex.html".

@@ -9,7 +9,10 @@ const media = require('../tools/media-map.json')
 const read = name => fs.readFileSync(join(__dirname, '../public', name), 'utf8')
 const site = 'https://blog.auroraeve.com'
 const { snapshot } = JSON.parse(brotliDecompressSync(fs.readFileSync(join(__dirname, '../tools/blog3.json.br'))))
-const files = Object.keys(snapshot).filter(file => file.endsWith('.html'))
+const originalFiles = Object.keys(snapshot).filter(file => file.endsWith('.html'))
+const files = fs.readdirSync(join(__dirname, '../public'), { recursive: true })
+  .map(file => file.replaceAll('\\', '/'))
+  .filter(file => file.endsWith('.html') && !file.startsWith('classic/'))
 const page = file => load(read(file))
 const linkOf = file => '/' + file.replace(/(^|\/)index\.html$/, '$1')
 const published = JSON.parse(read('journal-search.json'))
@@ -57,40 +60,47 @@ test('Canonical pages, share URLs, structured data, images and local anchors agr
   }
 })
 
-test('Every original article keeps its route, published day, sections and reading tools', () => {
+test('All articles are indexed and original sections and reading tools are preserved', () => {
   const articles = files.filter(name => /^20\d\d\/\d\d\/\d\d\//.test(name))
   const index = new Map(published.map(post => [post.url,post]))
   for (const file of articles) {
     const $ = page(file)
-    const old = load(snapshot[file])
     const post = index.get(linkOf(file))
     assert.ok(post,file)
     assert.equal(post.date, file.slice(0,10).replaceAll('/','-'),file)
     const schema = JSON.parse($('#page-schema').text())
     assert.equal(schema['@type'],'BlogPosting')
     const date = new Date(schema.datePublished)
-    const original = old('time.post-meta-date-created').first().attr('datetime')
-    // The two posts with an old filesystem-derived time were pinned to the
-    // same second in the first Blog4 release. Markdown dates have no millis.
-    if (original) assert.equal(Math.floor(date.getTime()/1000),Math.floor(Date.parse(original)/1000),file)
-    const ids = new Set($('[id]').get().map(el => el.attribs.id))
-    for (const heading of old('#article-container :header[id]').get()) {
-      if (heading.attribs.id && old(heading).text().trim()) assert.ok(ids.has(heading.attribs.id),file+' #'+heading.attribs.id)
+    assert.equal($('meta[property="article:author"]').attr('content'), schema.author.name, file)
+    if (snapshot[file]) {
+      const old = load(snapshot[file])
+      const original = old('time.post-meta-date-created').first().attr('datetime')
+      // Two filesystem timestamps were pinned to the same second in Blog4.
+      if (original) assert.equal(Math.floor(date.getTime()/1000),Math.floor(Date.parse(original)/1000),file)
+      const ids = new Set($('[id]').get().map(el => el.attribs.id))
+      for (const heading of old('#article-container :header[id]').get()) {
+        if (heading.attribs.id && old(heading).text().trim()) assert.ok(ids.has(heading.attribs.id),file+' #'+heading.attribs.id)
+      }
+      assert.equal($('figure.highlight').length,old('figure.highlight').length,file)
+      assert.doesNotMatch(read('classic/'+file),/typora-user-images/i)
     }
     assert.equal($('#article-container h1').length,0)
-    assert.equal($('figure.highlight').length,old('figure.highlight').length,file)
     assert.equal($('.social-share [aria-label]').length, 5, file)
     assert.equal($('.share-button:not([aria-label])').length,0,file)
     assert.doesNotMatch($('#article-container').text(),/复制编辑|typora-user-images/,file)
     assert.doesNotMatch(read(file),/typora-user-images/i)
-    assert.doesNotMatch(read('classic/'+file),/typora-user-images/i)
   }
   for (const f of ['search.xml','classic/search.xml','atom.xml']) assert.doesNotMatch(read(f),/typora-user-images/i)
   const feed = load(read('atom.xml'),{xml:true})
   assert.ok(feed('entry').length)
   const paths = new Set(published.map(post => post.url))
   for (const el of feed('entry').get()) {
-    assert.ok(paths.has(decodeURI(new URL(feed(el).find('link').first().attr('href')).pathname)))
+    const url = decodeURI(new URL(feed(el).find('link').first().attr('href')).pathname)
+    assert.ok(paths.has(url))
+    const author = feed(el).find('author > name').text() || feed('feed > author > name').text()
+    const post = page(url + 'index.html')
+    assert.equal(author,JSON.parse(post('#page-schema').text()).author.name,url)
+    assert.equal(author,post('.post-copyright__author_name').text(),url)
   }
 })
 
@@ -168,6 +178,8 @@ test('Public bundles keep every module and legacy URL, including on PJAX landing
     for (const file of files) {
       const markup = read(file)
       assert.equal(markup.split('/'+path+'?v=').length,2,file)
+    }
+    for (const file of originalFiles) {
       assert.ok(!read('classic/' + file).includes('/'+path),file)
     }
   }

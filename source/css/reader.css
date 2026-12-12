@@ -304,3 +304,24 @@ body:has(#console:is(.show,.reward-show)) #rightside { visibility: hidden; }
   width: 100%; height: 100%; overflow-wrap: anywhere; align-content: center; color: var(--ae-blue);
   font-weight: 550; text-decoration: underline; text-underline-offset: 4px;
 }
+
+/* Signed essays keep the manuscript's subtitle and link to the closing mark. */
+#post-info .ae-essay-subtitle {
+  display: block; margin-top: .4em; font-size: clamp(17px, 1.7vw, 24px);
+  font-weight: 550; line-height: 1.55; color: #fff;
+}
+#post-info .ae-essay-subtitle a {
+  display: inline-grid; place-items: center; vertical-align: middle;
+  width: 36px; height: 36px; border-radius: 50%;
+}
+#post-info .ae-essay-subtitle a:is(:hover,:focus-visible) { background: #ffffff29; }
+#post-info .ae-essay-subtitle img, [data-theme="dark"] #article-container .ae-essay-signature img {
+  filter: brightness(0) invert(1);
+}
+#post #article-container .ae-essay-signature {
+  text-align: right; margin-block: 2em 0; scroll-margin-top: clamp(8rem, 26vh, 17rem);
+}
+#post #article-container .ae-essay-signature img {
+  display: inline-block; width: 1.15em; height: auto; margin: 0 .25em 0 0;
+  vertical-align: middle; border-radius: 0; box-shadow: none;
+}
